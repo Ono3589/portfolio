@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jost';
+
+@theme {
+  --color-ink: #0a0a0d;
+  --color-ink-2: #121218;
+  --color-line: #24242d;
+  --color-paper: #f2f0ea;
+  --color-mute: #8d8b95;
+  --color-lime: #c6ff3d;
+  --color-lime-fg: #c6ff3d; /* Lime als Textfarbe, im hellen Theme abgedunkelt */
+  --color-on-lime: #0a0a0d; /* Text auf Lime, immer dunkel */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root { --dot-hot: 198 255 61; --dot-rest: 242 240 234; }
+
+/* Helles Theme: gleiche Tokens, andere Werte. Umschalten über <html data-theme="light">. */
+[data-theme='light'] {
+  --color-ink: #f6f5f0;
+  --color-ink-2: #ffffff;
+  --color-line: #dedcd3;
+  --color-paper: #0a0a0d;
+  --color-mute: #5c5a63;
+  --color-lime-fg: #0a0a0d; /* hell: Akzent nur auf Flächen (Buttons), Text bleibt dunkel */
+  --dot-hot: 10 10 13;
+  --dot-rest: 10 10 13;
+}
+
+/* Bauhaus: Papiergrund, Haarlinien, präzise Geometrie, Jost (geometrische Grotesk in der Futura-Tradition) für alle Rollen,
+   Kleinschreibung in Überschriften. Akzent bleibt Lime. */
+[data-theme='bauhaus'] {
+  --color-ink: #fbfaf7;
+  --color-ink-2: #fefefc;
+  --color-line: #1a1a1d;
+  --color-paper: #111113;
+  --color-mute: #4a4850;
+  --color-lime-fg: #111113;
+  --dot-hot: 17 17 19;
+  --dot-rest: 17 17 19;
+  --font-display: 'Jost Variable', 'Futura', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Jost Variable', 'Futura', ui-sans-serif, system-ui, sans-serif;
+}
+[data-theme='bauhaus'] body { font-family: var(--font-sans); font-size: 1.0625rem; }
+[data-theme='bauhaus'] .dot-field { display: none; }
+@media (min-width: 768px) { [data-theme='bauhaus'] .geo-field { display: block; } }
+[data-theme='bauhaus'] [class*='rounded'] { border-radius: 0; }
+[data-theme='bauhaus'] h1, [data-theme='bauhaus'] h2, [data-theme='bauhaus'] h3 {
+  text-transform: lowercase;
+  font-weight: 450;
+  letter-spacing: -0.025em;
+}
+[data-theme='bauhaus'] h1 { font-weight: 400; letter-spacing: -0.035em; }
+/* Säulen: Kreis, Quadrat, Dreieck, klein und präzise */
+[data-theme='bauhaus'] .bh-shape { display: block !important; width: 1.75rem; height: 1.75rem; margin-bottom: 2rem; background: var(--color-paper); }
+[data-theme='bauhaus'] .bh-shape-0 { border-radius: 9999px; background: var(--color-lime); outline: 1px solid var(--color-paper); outline-offset: -1px; }
+[data-theme='bauhaus'] .bh-shape-2 { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* Case-Karten: kleines Lime-Quadrat, wächst beim Hover */
+[data-theme='bauhaus'] .bh-card::after { content: ''; position: absolute; right: 0; top: 0; width: 0.75rem; height: 0.75rem; background: var(--color-lime); transition: width .5s cubic-bezier(.22,1,.36,1), height .5s cubic-bezier(.22,1,.36,1); }
+[data-theme='bauhaus'] .bh-card:hover::after { width: 2.5rem; height: 2.5rem; }
+[data-theme='bauhaus'] .font-mono { font-family: var(--font-sans); }
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-on-lime);
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  html { scrollbar-color: var(--color-mute) var(--color-ink); caret-color: var(--color-lime-fg); }
+  :focus-visible {
+    outline: 2px solid var(--color-lime-fg);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+.prose-case h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
+.prose-case p { color: color-mix(in oklab, var(--color-paper) 80%, transparent); line-height: 1.75; margin-bottom: 1rem; }

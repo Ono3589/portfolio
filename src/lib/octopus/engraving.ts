@@ -1,0 +1,280 @@
+/**
+ * Oktopus als Kupferstich (K2), live auf Canvas 2D gezeichnet.
+ * Gleiche Geometrie wie studio/generator/kupfer2.py: acht Arme im 45°-Raster, jeder entlang einer
+ * logarithmischen Spirale, Dicke aus Onofrios 3D-Modell, zwei Reihen Saugnäpfe an der Innenseite.
+ * Feld 0..100, Mittelpunkt (50,50). Jede Bewegung ändert nur die Parameter in OctoParams.
+ */
+
+export interface OctoParams {
+  /** Wachstum der Arme 0..1 (Erwachen) */
+  grow: number;
+  /** Einrollung in Grad (220 beim Start, 400 in Ruhe) */
+  tot: number;
+  /** Amplitude des Atmens in Grad */
+  amp: number;
+  /** Phase der Atemwelle in Radiant */
+  wave: number;
+  /** Drehung des ganzen Körpers in Radiant */
+  rot: number;
+  /** Skalierung von Nabe und Mantel 0..1 */
+  hub: number;
+  /** Lichtrichtung in der Bildebene */
+  lx: number;
+  ly: number;
+  /** Skalierung des Lime-Kreises (1 = Studie, 1.798 = ganzes Feld) */
+  disk: number;
+}
+
+const S = 0.10685092371431336;
+const R0 = 120;
+const LEN = 640;
+const N = 150;
+const G = 10;
+const LG = Math.log(G);
+const PROF = [4.51, 4.106, 3.77, 3.276, 2.895, 2.872, 2.85, 2.76, 2.693, 2.67, 2.221, 2.221, 2.177, 1.795, 1.571, 1.346, 1.167, 1.032, 0.83, 0.673, 0.247];
+const HUBR = 14.425;
+const MANR = 8.334;
+/** Radius des Lime-Kreises im Feld: 45/φ */
+export const DISK_R = 27.81;
+const DS = (LEN / N) * S * 0.9992;
+const LINES = 8;
+const CS = Array.from({ length: LINES }, (_, j) => -0.9 + (1.8 * j) / (LINES - 1));
+
+const prof = (u: number) => {
+  const x = Math.min(u, 1) * 20;
+  const i = Math.min(19, Math.floor(x));
+  const f = x - i;
+  return PROF[i] * (1 - f) + PROF[i + 1] * f;
+};
+export const sstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+export const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+/** Saugnapf-Stationen [Index, Lage quer zum Arm, Radius]: nur von Bogenlänge und Dicke abhängig. */
+const STATIONS: [number, number, number][] = [];
+{
+  let a = 0.04 * N * DS;
+  let j = 0;
+  const end = N * DS;
+  while (a < end) {
+    const i = Math.min(N, Math.ceil(a / DS));
+    const u = i / N;
+    const h = prof(u) * 0.8;
+    let o: number, r: number;
+    if (u > 0.72) { o = 0.8; r = 0.5; } else if (j % 2 === 0) { o = 0.9; r = 0.42; } else { o = 0.32; r = 0.38; }
+    STATIONS.push([i, o, r]);
+    a += Math.max(0.25, h * 0.5);
+    j++;
+  }
+}
+
+export class Engraving {
+  private ctx: CanvasRenderingContext2D;
+  private K = 1;
+  private W = 0;
+  private X = new Float32Array(N + 1);
+  private Y = new Float32Array(N + 1);
+  private NX = new Float32Array(N + 1);
+  private NY = new Float32Array(N + 1);
+  private H = new Float32Array(N + 1);
+  private cx = new Float32Array(N + 1);
+  private cy = new Float32Array(N + 1);
+  private hw = new Float32Array(N + 1);
+  line = '#111113';
+  onLime = '#0a0a0d';
+
+  constructor(private canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D nicht verfügbar');
+    this.ctx = ctx;
+  }
+
+  /** Größe in Gerätepixeln setzen (quadratisch). */
+  resize(px: number) {
+    this.W = Math.max(1, Math.round(px));
+    this.canvas.width = this.canvas.height = this.W;
+    this.K = this.W / 100;
+  }
+
+  private arm(phi: number, tot: number) {
+    const { X, Y } = this;
+    let x = 50 + S * R0 * Math.cos(phi);
+    let y = 50 + S * R0 * Math.sin(phi);
+    const T = (tot * Math.PI) / 180;
+    for (let i = 0; i <= N; i++) {
+      X[i] = x;
+      Y[i] = y;
+      const p = phi + (T * (Math.exp((LG * i) / N) - 1)) / (G - 1);
+      x += Math.cos(p) * DS;
+      y += Math.sin(p) * DS;
+    }
+    const { NX, NY } = this;
+    for (let i = 0; i <= N; i++) {
+      const a = Math.max(0, i - 1);
+      const b = Math.min(N, i + 1);
+      let dx = X[b] - X[a];
+      let dy = Y[b] - Y[a];
+      const l = Math.hypot(dx, dy) || 1;
+      dx /= l;
+      dy /= l;
+      NX[i] = -dy;
+      NY[i] = dx;
+    }
+  }
+
+  private ribbon(n: number) {
+    const { ctx, cx, cy, NX, NY, hw } = this;
+    ctx.moveTo(cx[0] + NX[0] * hw[0], cy[0] + NY[0] * hw[0]);
+    for (let i = 1; i < n; i++) ctx.lineTo(cx[i] + NX[i] * hw[i], cy[i] + NY[i] * hw[i]);
+    for (let i = n - 1; i >= 0; i--) ctx.lineTo(cx[i] - NX[i] * hw[i], cy[i] - NY[i] * hw[i]);
+    ctx.closePath();
+  }
+
+  private ell(x: number, y: number, rx: number, ry: number, a: number) {
+    this.ctx.moveTo(x + rx * Math.cos(a), y + rx * Math.sin(a));
+    this.ctx.ellipse(x, y, rx, ry, a, 0, Math.PI * 2);
+  }
+
+  draw(P: OctoParams) {
+    const { ctx, X, Y, NX, NY, H, cx, cy, hw } = this;
+    const L = [P.lx, P.ly, 0.6];
+    const ln = Math.hypot(L[0], L[1], L[2]);
+    L[0] /= ln; L[1] /= ln; L[2] /= ln;
+    const l2 = Math.hypot(L[0], L[1]) || 1;
+    const LX = L[0] / l2;
+    const LY = L[1] / l2;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.W, this.W);
+    ctx.setTransform(this.K, 0, 0, this.K, 0, 0);
+    ctx.fillStyle = this.line;
+    ctx.strokeStyle = this.line;
+
+    for (let a = 0; a < 8; a++) {
+      const phi = ((22.5 + 45 * a) * Math.PI) / 180 + P.rot;
+      const g = Math.min(1, Math.max(0, P.grow - a * 0.03));
+      if (g <= 0.002) continue;
+      this.arm(phi, P.tot + P.amp * Math.sin(P.wave + (a * Math.PI) / 4));
+      const n = Math.max(2, Math.min(N + 1, Math.ceil(g * N) + 1));
+      for (let i = 0; i < n; i++) {
+        const u = i / N;
+        H[i] = prof(u) * 0.8 * (g < 1 ? sstep(0, 0.1, g - u) : 1);
+      }
+
+      // Gravur: acht Linien entlang des Arms, Breite nach Lambert-Licht eines Zylinders
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      for (const c of CS) {
+        const sz = Math.sqrt(1 - c * c);
+        for (let i = 0; i < n; i++) {
+          const I = Math.max(0, c * NX[i] * L[0] + c * NY[i] * L[1] + sz * L[2]);
+          const sp = (1.8 * H[i]) / (LINES - 1);
+          cx[i] = X[i] + NX[i] * H[i] * c;
+          cy[i] = Y[i] + NY[i] * H[i] * c;
+          hw[i] = (sp * 0.62 * (0.12 + 0.88 * Math.pow(1 - I, 1.4))) / 2;
+        }
+        this.ribbon(n);
+      }
+      ctx.fill();
+      ctx.lineWidth = 0.14;
+      ctx.beginPath();
+      for (const s of [1, -1]) {
+        ctx.moveTo(X[0] + s * NX[0] * H[0], Y[0] + s * NY[0] * H[0]);
+        for (let i = 1; i < n; i++) ctx.lineTo(X[i] + s * NX[i] * H[i], Y[i] + s * NY[i] * H[i]);
+      }
+      ctx.stroke();
+
+      // Saugnäpfe: Papier ausstanzen, dann Ring, Schattenmond und Mitte gravieren
+      for (const [i, o, rr] of STATIONS) {
+        if (i >= n) break;
+        const u = i / N;
+        const sc = g < 1 ? sstep(u + 0.02, u + 0.1, g) : 1;
+        const h = prof(u) * 0.8;
+        const rs = h * rr * sc;
+        if (rs < 0.1) continue;
+        const x = X[i] + NX[i] * h * o;
+        const y = Y[i] + NY[i] * h * o;
+        const an = Math.atan2(-NX[i], NY[i]);
+        const ry = 0.62;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        this.ell(x, y, rs, rs * ry, an);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineWidth = Math.max(0.07, rs * 0.1);
+        ctx.beginPath();
+        this.ell(x, y, rs, rs * ry, an);
+        ctx.stroke();
+        if (rs < 0.35) {
+          ctx.beginPath();
+          this.ell(x, y, rs * 0.35, rs * ry * 0.35, an);
+          ctx.fill();
+          continue;
+        }
+        const d = rs * 0.07;
+        ctx.beginPath();
+        this.ell(x, y, rs * 0.88, rs * ry * 0.88, an);
+        this.ell(x + LX * d, y + LY * d, rs * 0.78, rs * ry * 0.78, an);
+        ctx.fill('evenodd');
+        ctx.beginPath();
+        this.ell(x, y, rs * 0.6, rs * ry * 0.6, an);
+        this.ell(x - LX * d * 0.8, y - LY * d * 0.8, rs * 0.52, rs * ry * 0.52, an);
+        ctx.fill('evenodd');
+        ctx.beginPath();
+        this.ell(x, y, rs * 0.2, rs * ry * 0.2, an);
+        ctx.fill();
+      }
+    }
+
+    // Nabe und Mantel: graviert wie eine Kuppel
+    if (P.hub > 0) {
+      for (const [R, k] of [[HUBR * P.hub, 11], [MANR * P.hub, 6]] as const) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(50, 50, R, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineWidth = 0.18;
+        ctx.beginPath();
+        ctx.arc(50, 50, R, 0, Math.PI * 2);
+        ctx.stroke();
+        const sp = R / (k + 0.5);
+        const seg = 72;
+        ctx.beginPath();
+        for (let r = 1; r <= k; r++) {
+          const rho = (R * r) / (k + 0.5);
+          const q = rho / R;
+          const qz = Math.sqrt(Math.max(0, 1 - q * q));
+          const outer: [number, number][] = [];
+          const inner: [number, number][] = [];
+          for (let s = 0; s <= seg; s++) {
+            const a = (s / seg) * Math.PI * 2;
+            const dx = Math.cos(a);
+            const dy = Math.sin(a);
+            const I = Math.max(0, q * (dx * L[0] + dy * L[1]) + qz * L[2]);
+            const w = (sp * 0.38 * (0.12 + 0.88 * Math.pow(1 - I, 1.4))) / 2;
+            outer.push([50 + dx * (rho + w), 50 + dy * (rho + w)]);
+            inner.push([50 + dx * (rho - w), 50 + dy * (rho - w)]);
+          }
+          ctx.moveTo(outer[0][0], outer[0][1]);
+          for (const p of outer) ctx.lineTo(p[0], p[1]);
+          ctx.closePath();
+          ctx.moveTo(inner[0][0], inner[0][1]);
+          for (let s = inner.length - 1; s >= 0; s--) ctx.lineTo(inner[s][0], inner[s][1]);
+          ctx.closePath();
+        }
+        ctx.fill('nonzero');
+      }
+    }
+
+    // Im Lime-Kreis dunkle Linien, damit sie auf Lime in jedem Theme lesbar sind
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = this.onLime;
+    ctx.beginPath();
+    ctx.arc(50, 50, DISK_R * P.disk, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
