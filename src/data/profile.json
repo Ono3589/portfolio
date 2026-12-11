@@ -1,0 +1,110 @@
+{
+  "name": "Onofrio Di Franco",
+  "givenName": "Onofrio",
+  "currentRole": "CX Design Lead",
+  "currentEmployer": "MANN+HUMMEL",
+  "currentSince": 2025,
+  "designerSince": 2013,
+  "aiActiveSince": 2024,
+  "location": "Deutschland",
+  "languages": [
+    "Deutsch",
+    "Englisch"
+  ],
+  "roles": [
+    "Designer",
+    "Stratege",
+    "AI Early Adopter"
+  ],
+  "heroPrefix": "Ich gestalte",
+  "heroWords": [
+    "Produkte",
+    "Design Systems",
+    "AI-Workflows"
+  ],
+  "heroSubline": "Drei Disziplinen, eine Arbeitsweise. 13 Jahre UX, aus dem Raum Stuttgart.",
+  "headline": "Über zehn Jahre Design. Strategie im Kopf. KI in der Praxis.",
+  "summary": "CX Design Lead bei MANN+HUMMEL und Designer seit 2013. Ich verbinde Gestaltung, Strategie und AI, um Produkte zu bauen, die wirken, für Audi, Bosch, Instagrid und MANN+HUMMEL.",
+  "pillars": [
+    {
+      "key": "design",
+      "title": "Designer",
+      "text": "Seit 2013 Interaction und UX Design: intuitive Produkte, Interfaces und Design Systems, von der Smartphone-App bis zum Car Infotainment.",
+      "skills": [
+        "UX/UI Design",
+        "Interaction Design",
+        "Design Systems",
+        "User Research",
+        "Prototyping"
+      ]
+    },
+    {
+      "key": "strategy",
+      "title": "Stratege",
+      "text": "Design-Thinking- und Strategie-Coach für Organisationen und Startups. Ich führe Design-Teams, indem ich ihnen diene, nicht indem ich sie kontrolliere.",
+      "skills": [
+        "Design Thinking",
+        "Produktstrategie",
+        "Design Leadership",
+        "Workshops",
+        "Startup Coaching"
+      ]
+    },
+    {
+      "key": "ai",
+      "title": "AI Early Adopter",
+      "text": "Seit zwei Jahren aktiv im Einsatz, im Job bei MANN+HUMMEL und in eigenen Projekten mit Claude und Lovable: KI als Werkzeug und Material, von generativen Workflows bis zu agentischen Prototypen.",
+      "skills": [
+        "AI-Prototyping",
+        "Claude",
+        "Lovable",
+        "Prompt & Agent Design",
+        "AI-Workflows"
+      ]
+    }
+  ],
+  "career": [
+    {
+      "period": "seit 2025",
+      "company": "MANN+HUMMEL",
+      "role": "CX Design Lead"
+    },
+    {
+      "period": "2025",
+      "company": "Telefónica",
+      "role": "Senior UX"
+    },
+    {
+      "period": "2023 – 2025",
+      "company": "Instagrid",
+      "role": "UX Lead"
+    },
+    {
+      "period": "2020 – 2023",
+      "company": "Bosch Power Tools",
+      "role": ""
+    },
+    {
+      "period": "2017 – 2020",
+      "company": "Bosch",
+      "role": "UX Manager"
+    },
+    {
+      "period": "2015 – 2016",
+      "company": "Audi",
+      "role": ""
+    },
+    {
+      "period": "2013 – 2015",
+      "company": "Spiegel Institut",
+      "role": ""
+    }
+  ],
+  "links": {
+    "email": "info@difranco-ux.de",
+    "linkedin": "https://www.linkedin.com/in/onofrio-di-franco-809315b9",
+    "github": "https://github.com/Ono3589"
+  },
+  "availability": "Offen für neue Rollen und Gespräche",
+  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen bei Bosch Power Tools, Audi und Spiegel Institut fehlen noch."
+}

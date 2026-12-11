@@ -1,0 +1,50 @@
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * Maschinenlesbare Case-Study-Vorlage.
+ * Das Schema ist bewusst an schema.org/CreativeWork angelehnt, damit
+ * dieselben Felder in JSON-LD, /cases/<slug>.json und llms.txt landen.
+ * Gepflegt wird im CMS (keystatic.config.ts). Beide Schemas müssen dieselben Felder kennen.
+ * Leere Felder schreibt das CMS als null, deshalb sind optionale Felder nullish.
+ */
+const cases = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/cases' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string().max(240),
+    client: z.string(),
+    industry: z.string(),
+    /** draft: nur lokal sichtbar. live: auf der Website. */
+    status: z.enum(['draft', 'live']).default('draft'),
+    /** false: Case erscheint nicht in llms.txt, JSON-Endpunkten und im Chat (z. B. für vertrauliche Projekte). */
+    aiVisible: z.boolean().default(true),
+    year: z.number().int().nullish(),
+    period: z.string().nullish(),
+    liveUrl: z.url().nullish().or(z.literal('')),
+    role: z.array(z.enum(['Design', 'Strategie', 'AI'])).min(1),
+    services: z.array(z.string()),
+    tools: z.array(z.string()).default([]),
+    aiUsage: z
+      .object({
+        level: z.enum(['keine', 'unterstützend', 'zentral']),
+        description: z.string(),
+        models: z.array(z.string()).default([]),
+      })
+      .optional()
+      // Im CMS existiert das Objekt immer. "keine" ohne Beschreibung heißt: kein KI-Einsatz angeben.
+      .transform((a) => (a && a.level === 'keine' && !a.description ? undefined : a)),
+    challenge: z.string(),
+    approach: z.array(z.string()).min(1),
+    outcomes: z
+      .array(z.object({ metric: z.string(), value: z.string(), context: z.string().optional() }))
+      .default([]),
+    featured: z.boolean().default(false),
+    related: z.array(reference('cases')).default([]),
+    /** Nur für die Pflege. Wird nie ausgegeben. */
+    internalNote: z.string().nullish(),
+  }),
+});
+
+export const collections = { cases };

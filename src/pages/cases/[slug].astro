@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getCases } from '../../lib/cases';
+import { caseLd } from '../../lib/structured-data';
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return cases.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+<Base title={d.title} description={d.summary} jsonLd={[caseLd(entry, site)]}>
+  <link slot="head" rel="alternate" type="text/markdown" href={`/cases/${entry.id}.md`} />
+  <article class="mx-auto max-w-4xl px-6 pb-24 pt-36">
+    <a href="/#arbeit" class="text-sm text-mute hover:text-paper">← Alle Cases</a>
+    <h1 class="mt-10 font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{d.title}</h1>
+    <p class="mt-6 text-xl text-paper/75">{d.summary}</p>
+    <p class="mt-4 text-sm text-mute">{[d.client, d.industry, d.period || d.year].filter(Boolean).join(" · ")}</p>
+    {d.liveUrl && (
+      <a href={d.liveUrl} rel="noopener" target="_blank" class="mt-6 inline-block rounded-full bg-lime px-5 py-2.5 font-medium text-on-lime transition-colors hover:bg-paper hover:text-ink">
+        Live ansehen ↗
+      </a>
+    )}
+
+    <dl class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+      <div class="bg-ink-2 p-5"><dt class="text-xs text-mute">Rolle</dt><dd class="mt-1">{d.role.join(' · ')}</dd></div>
+      <div class="bg-ink-2 p-5"><dt class="text-xs text-mute">Leistungen</dt><dd class="mt-1">{d.services.join(', ')}</dd></div>
+      <div class="bg-ink-2 p-5"><dt class="text-xs text-mute">Tools</dt><dd class="mt-1">{d.tools.join(', ')}</dd></div>
+    </dl>
+
+    {d.outcomes.length > 0 && (
+      <div class="mt-12 grid gap-6 sm:grid-cols-2">
+        {d.outcomes.map((o) => (
+          <div class="rounded-2xl border border-line p-6">
+            <p class="font-display text-5xl font-semibold text-lime-fg">{o.value}</p>
+            <p class="mt-2 text-paper/80">{o.metric}</p>
+            {o.context && <p class="text-xs text-mute">{o.context}</p>}
+          </div>
+        ))}
+      </div>
+    )}
+
+    {d.aiUsage && (
+      <aside class="mt-12 rounded-2xl border border-line bg-ink-2 p-6">
+        <p class="text-sm font-medium text-paper">KI-Einsatz · {d.aiUsage.level}</p>
+        <p class="mt-3 text-paper/85">{d.aiUsage.description}</p>
+        {d.aiUsage.models.length > 0 && <p class="mt-2 text-sm text-mute">Modelle: {d.aiUsage.models.join(', ')}</p>}
+      </aside>
+    )}
+
+    <section class="mt-12">
+      <h2 class="font-display text-2xl">Herausforderung</h2>
+      <p class="mt-3 text-paper/80">{d.challenge}</p>
+      <h2 class="mt-10 font-display text-2xl">Vorgehen</h2>
+      <ol class="mt-3 space-y-2">
+        {d.approach.map((step, i) => <li class="flex gap-4 text-paper/80"><span class="font-mono text-mute">0{i + 1}</span>{step}</li>)}
+      </ol>
+    </section>
+
+    <div class="prose-case mt-6"><Content /></div>
+
+    <div class="mt-16 flex flex-wrap items-center gap-3 text-sm text-mute">
+      <span>Maschinenlesbar</span>
+      <a class="rounded-full border border-line px-3 py-1 transition-colors hover:border-paper hover:text-paper" href={`/cases/${entry.id}.md`}>Markdown</a>
+      <a class="rounded-full border border-line px-3 py-1 transition-colors hover:border-paper hover:text-paper" href={`/cases/${entry.id}.json`}>JSON</a>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.tsx';
+import OctoStage from '../components/OctoStage.astro';
+import PromptConsole, { type KnowledgeItem } from '../components/PromptConsole.tsx';
+import { profile } from '../data/profile';
+import { getAiCases, getCases } from '../lib/cases';
+
+const cases = await getCases();
+// Die Konsole antwortet nur mit Cases, die für KI freigegeben sind.
+const aiCases = await getAiCases();
+
+// Wissensbasis für die Konsole, direkt aus den strukturierten Daten abgeleitet.
+const knowledge: KnowledgeItem[] = [
+  ...profile.pillars.map((p) => ({
+    id: p.key,
+    title: p.title,
+    text: `${p.text} Schwerpunkte: ${p.skills.join(', ')}.`,
+    keywords: [p.title, p.key, ...p.skills, ...(p.key === 'ai' ? ['ki', 'ai', 'kuenstliche', 'intelligenz', 'llm', 'claude', 'einsetzen'] : []), ...(p.key === 'strategy' ? ['strategie', 'stratege', 'beratung', 'workshop'] : []), ...(p.key === 'design' ? ['gestaltung', 'designer', 'marke', 'ux'] : [])],
+    href: '#profil',
+  })),
+  ...aiCases.map((c) => ({
+    id: c.id,
+    title: c.data.title,
+    text: c.data.summary,
+    keywords: [c.data.client, c.data.industry, ...c.data.services, ...c.data.tools, ...c.data.role, 'projekt', 'case', 'beispiel', 'zeig'],
+    href: `/cases/${c.id}/`,
+  })),
+  {
+    id: 'kontakt',
+    title: 'Kontakt',
+    text: `${profile.availability}. Schreib mir an ${profile.links.email || 'die Adresse unten auf der Seite'}.`,
+    keywords: ['kontakt', 'erreichen', 'mail', 'anfrage', 'buchen', 'zusammenarbeit', 'erreiche'],
+    href: '#kontakt',
+  },
+  {
+    id: 'agenten',
+    title: 'Für KI-Agenten',
+    text: 'Dieses Portfolio ist maschinenlesbar: llms.txt, profile.json, JSON-LD und jede Case Study als Markdown und JSON.',
+    keywords: ['agent', 'llms', 'maschinenlesbar', 'json', 'api', 'ready'],
+    href: '/llms.txt',
+  },
+];
+
+---
+<Base>
+  <script is:inline slot="head">
+    // Oktopus-Flug vorbereiten, bevor gemalt wird: Nav-Logo verstecken, Hero anheften (nur ab md, nur mit Bewegung)
+    if (matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('octo-armed');
+  </script>
+  <OctoStage slot="stage" />
+  <Hero client:load prefix={profile.heroPrefix} roles={profile.heroWords} subline={profile.heroSubline} summary={profile.summary} availability={profile.availability} />
+
+  <section id="profil" class="mx-auto max-w-7xl px-6 py-28">
+    <h2 class="reveal max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{profile.headline}</h2>
+    <div class="mt-16 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
+      {profile.pillars.map((p, i) => (
+        <article class="reveal group relative bg-ink p-8 transition-colors duration-500 hover:bg-ink-2">
+          <span class={`bh-shape bh-shape-${i} hidden`} aria-hidden="true" />
+          <h3 class="font-display text-3xl font-semibold transition-colors group-hover:text-lime-fg">{p.title}</h3>
+          <p class="mt-4 text-paper/70">{p.text}</p>
+          <ul class="mt-8 flex flex-wrap gap-2">
+            {p.skills.map((s) => <li class="rounded-full border border-line px-3 py-1 text-xs text-mute">{s}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="werdegang" class="mx-auto max-w-7xl px-6 pb-28" aria-labelledby="werdegang-titel">
+    <h2 id="werdegang-titel" class="reveal font-display text-3xl font-semibold tracking-tight md:text-4xl">Werdegang</h2>
+    <ol class="mt-10 border-t border-line">
+      {profile.career.map((c) => (
+        <li class="reveal grid gap-1 border-b border-line py-5 sm:grid-cols-[10rem_1fr_1fr] sm:gap-6">
+          <span class="text-sm text-mute sm:text-base">{c.period}</span>
+          <span class="font-display text-lg font-semibold">{c.company}</span>
+          <span class="text-paper/75">{c.role}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="arbeit" class="mx-auto max-w-7xl px-6 py-28">
+    <h2 class="reveal font-display text-4xl font-semibold tracking-tight md:text-6xl">Cases</h2>
+    <div class="mt-14 grid gap-6 md:grid-cols-2">
+      {cases.map((c) => (
+        <a href={`/cases/${c.id}/`} class="bh-card reveal group relative overflow-hidden rounded-3xl border border-line bg-ink-2 p-8 transition-colors hover:border-mute">
+          <div class="relative flex items-center justify-between text-xs text-mute">
+            <span>{[c.data.client, c.data.period || c.data.year].filter(Boolean).join(" · ")}</span>
+            <span class="flex gap-1.5">{c.data.role.map((r) => <span class="rounded-full border border-line px-2 py-0.5">{r}</span>)}</span>
+          </div>
+          <h3 class="relative mt-16 font-display text-3xl font-semibold leading-tight">{c.data.title}</h3>
+          <p class="relative mt-4 text-paper/70">{c.data.summary}</p>
+          {c.data.outcomes[0] && (
+            <p class="relative mt-8 flex items-baseline gap-3">
+              <span class="font-display text-4xl font-semibold text-lime-fg">{c.data.outcomes[0].value}</span>
+              <span class="text-sm text-mute">{c.data.outcomes[0].metric}</span>
+            </p>
+          )}
+          <span class="relative mt-8 inline-block text-sm transition group-hover:translate-x-1">Case lesen →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="frag" class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-28 md:grid-cols-[1fr_1.3fr] md:items-center">
+    <div>
+        <h2 class="reveal font-display text-4xl font-semibold tracking-tight md:text-5xl">Frag mein Portfolio.</h2>
+      <p class="reveal mt-6 max-w-md text-paper/70">
+        Dieses Portfolio ist für Menschen und Maschinen gebaut. Stell eine Frage, oder gib deinem KI-Agenten die Datei llms.txt.
+      </p>
+      <a class="reveal mt-6 inline-block rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-paper" href="/llms.txt">llms.txt öffnen</a>
+    </div>
+    <div class="reveal"><PromptConsole client:visible knowledge={knowledge} /></div>
+  </section>
+
+  <section id="kontakt" class="border-t border-line">
+    <div class="mx-auto max-w-7xl px-6 py-28">
+      <h2 class="reveal font-display text-[clamp(2.5rem,7vw,6rem)] font-semibold leading-none tracking-tight">
+        Lass uns etwas<br /><span class="text-lime-fg">Neues</span> bauen.
+      </h2>
+      <p class="reveal mt-8 text-paper/70">{profile.availability}.</p>
+      {profile.links.email && (
+        <a href={`mailto:${profile.links.email}`} class="reveal mt-8 inline-block rounded-full bg-lime px-7 py-3.5 font-medium text-on-lime transition-colors hover:bg-paper hover:text-ink">
+          {profile.links.email}
+        </a>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { animate, inView } from 'motion';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+      el.style.opacity = '0';
+      inView(el, () => {
+        animate(el, { opacity: [0, 1], y: [32, 0] }, { duration: 0.9, ease: [0.22, 1, 0.36, 1] });
+      }, { amount: 0.2 });
+    });
+  }
+</script>
