@@ -1,0 +1,206 @@
+---
+/**
+ * ENTWURF, nicht für main: weitere Kupferstich-Elemente in der Technik des Oktopus (src/lib/octopus/etch.ts),
+ * jeweils im Kontext der Seite gezeigt, an der sie sitzen könnten.
+ */
+import Base from '../../layouts/Base.astro';
+import { profile } from '../../data/profile';
+const pillars = profile.pillars.slice(0, 3);
+const solids = ['sphere', 'cube', 'cone'];
+const career = [...profile.career].slice(0, 5);
+---
+<Base title="Entwurf: Kupferstich-Elemente" description="Interne Entwurfsseite.">
+  <meta slot="head" name="robots" content="noindex" />
+  <i class="etch-probe" data-etch-probe aria-hidden="true"></i>
+  <div class="mx-auto max-w-7xl px-6 pb-28 pt-36">
+    <h1 class="font-display text-4xl font-semibold tracking-tight md:text-6xl">Kupferstich-Elemente</h1>
+    <p class="mt-6 max-w-2xl text-lg text-paper/75">
+      Fünf Vorschläge in derselben Technik wie der Oktopus: Linien, deren Stärke dem Licht von links oben folgt. Jeder Vorschlag steht in dem Ausschnitt der Seite, in dem er sitzen könnte. Lime nur dort, wo heute schon Lime ist.
+    </p>
+
+    <section class="mt-24" aria-labelledby="k1">
+      <h2 id="k1" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">1 Drei gestochene Körper für die Säulen</h2>
+      <p class="mt-4 max-w-2xl text-paper/75">Kugel für Design, Würfel für Strategie, Kegel für AI. Das greift Kreis, Quadrat und Dreieck aus dem Bauhaus-Theme auf, nur räumlich und gestochen. Ruhend.</p>
+      <div class="mt-10 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
+        {pillars.map((p, i) => (
+          <article class="group bg-ink p-8">
+            <canvas class="h-28 w-28" data-etch={solids[i]} aria-hidden="true"></canvas>
+            <h3 class="mt-6 font-display text-3xl font-semibold">{p.title}</h3>
+            <p class="mt-4 text-paper/70">{p.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-28" aria-labelledby="k2">
+      <h2 id="k2" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">2 Wasseroberfläche als Übergang</h2>
+      <p class="mt-4 max-w-2xl text-paper/75">Ein Band gestochener Wellen zwischen großen Kapiteln, zum Beispiel über dem Kontakt: darunter liegt die Tiefe, aus der der Oktopus auftaucht. Wogt sehr langsam, steht bei reduzierter Bewegung oder angehaltener Bewegung still.</p>
+    </section>
+  </div>
+  <div class="relative h-40 md:h-56" aria-hidden="true"><canvas class="absolute inset-0 h-full w-full" data-etch="waves"></canvas></div>
+  <div class="mx-auto max-w-7xl px-6 pb-28">
+    <div class="pt-10">
+      <p class="font-display text-[clamp(2rem,5vw,4rem)] font-semibold leading-none tracking-tight">Lass uns etwas Neues bauen.</p>
+      <p class="mt-4 text-sm text-mute">Beispielinhalt unter dem Band, so würde der Kontakt anschließen.</p>
+    </div>
+
+    <section class="mt-28" aria-labelledby="k3">
+      <h2 id="k3" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">3 Guilloche-Siegel für die Verfügbarkeit</h2>
+      <p class="mt-4 max-w-2xl text-paper/75">Wie auf Banknoten und Urkunden: verschlungene Linien um einen Lime-Kern. Ein Siegel für eine echte Aussage, hier „Offen für neue Rollen“, neben dem Kontakt-Button. Ruhend.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-10 rounded-3xl border border-line bg-ink-2 p-8 md:p-12">
+        <div class="relative h-40 w-40 shrink-0 md:h-48 md:w-48">
+          <canvas class="absolute inset-0 h-full w-full" data-etch="seal" aria-hidden="true"></canvas>
+          <p class="absolute inset-0 m-auto flex h-[44%] w-[44%] items-center justify-center bg-lime text-center" style="border-radius:50% text-xs font-medium leading-tight text-on-lime">Offen für neue Rollen</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-semibold tracking-tight">Lass uns sprechen.</p>
+          <p class="mt-3 max-w-md text-paper/70">{profile.availability}.</p>
+          <span class="mt-6 inline-flex min-h-11 items-center rounded-full bg-paper px-6 font-medium text-ink">Mail schreiben</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-28" aria-labelledby="k4">
+      <h2 id="k4" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">4 Saugnäpfe als Stationen im Werdegang</h2>
+      <p class="mt-4 max-w-2xl text-paper/75">Jede Station bekommt einen gestochenen Saugnapf auf einer Haarlinie, wie an der Innenseite eines Arms. Die heutige Station hat einen Lime-Grund. Ruhend.</p>
+      <ol class="mt-10 border-t border-line">
+        {career.map((c, i) => (
+          <li class="grid grid-cols-[2.75rem_1fr] items-center gap-4 border-b border-line py-4 sm:grid-cols-[2.75rem_10rem_1fr_1fr] sm:gap-6">
+            <canvas class="h-11 w-11" data-etch={i === 0 ? 'sucker-now' : 'sucker'} aria-hidden="true"></canvas>
+            <span class="text-sm text-mute sm:text-base">{c.period}</span>
+            <span class="font-display text-lg font-semibold max-sm:col-start-2">{c.company}</span>
+            <span class="text-paper/75 max-sm:col-start-2">{c.role}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="mt-28" aria-labelledby="k5">
+      <h2 id="k5" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">5 Luftblasen als Denk-Anzeige</h2>
+      <p class="mt-4 max-w-2xl text-paper/75">Statt der drei springenden Punkte steigen drei gestochene Blasen auf, solange die Konsole antwortet. Bei reduzierter Bewegung stehen sie still, der Text „denkt nach“ bleibt.</p>
+      <div class="mt-10 max-w-xl overflow-hidden rounded-3xl border border-line bg-ink-2">
+        <div class="space-y-4 p-5">
+          <div class="flex justify-end"><p class="max-w-[80%] rounded-2xl rounded-br-sm bg-lime px-4 py-2.5 text-on-lime">Wie setzt du AI ein?</p></div>
+          <div class="flex items-end gap-3 px-1 text-sm text-mute">
+            <canvas class="h-16 w-14" data-etch="bubbles" aria-hidden="true"></canvas>
+            <span data-think-label aria-live="polite">denkt nach</span>
+          </div>
+        </div>
+        <div class="border-t border-line px-5 py-4">
+          <button type="button" class="min-h-11 rounded-full bg-paper px-5 text-sm font-medium text-ink transition hover:bg-lime hover:text-on-lime" data-think-toggle>Nachdenken abspielen</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .etch-probe { position: absolute; width: 0; height: 0; overflow: hidden; color: var(--color-paper); background: var(--color-ink-2); border-color: var(--color-lime); }
+  [data-theme='dark'] .etch-probe { color: var(--color-lime); }
+</style>
+
+<script>
+  import { sphere, cube, cone, waves, guilloche, sucker, bubble } from '../../lib/octopus/etch';
+
+  const root = document.documentElement;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => RM.matches || root.dataset.motion === 'paused';
+  const probe = document.querySelector<HTMLElement>('[data-etch-probe]')!;
+  let line = '#000';
+  let paper = '#fff';
+  let lime = '#c6ff3d';
+  const tone = () => {
+    const cs = getComputedStyle(probe);
+    line = cs.color;
+    paper = cs.backgroundColor;
+    lime = cs.borderTopColor;
+  };
+
+  let thinking = false;
+  let tThink = 0;
+  const draw = (cv: HTMLCanvasElement, t: number) => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(cv.offsetWidth * d);
+    const h = Math.round(cv.offsetHeight * d);
+    if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    const c = cv.getContext('2d')!;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const k = cv.dataset.etch;
+    const m = Math.min(w, h);
+    if (k === 'sphere') sphere(c, w / 2, h / 2, m * 0.42, 11, line);
+    else if (k === 'cube') cube(c, w / 2, h / 2 + m * 0.04, m * 0.4, line);
+    else if (k === 'cone') cone(c, w / 2, h / 2, m * 0.36, m * 0.74, line);
+    else if (k === 'waves') waves(c, w, h, { lines: Math.round(h / (7 * d)), t, fade: 'down', color: line });
+    else if (k === 'seal') guilloche(c, w / 2, h / 2, m * 0.48, line, d * 0.5);
+    else if (k === 'sucker' || k === 'sucker-now') {
+      c.strokeStyle = line;
+      c.lineWidth = d;
+      c.beginPath();
+      c.moveTo(w / 2, 0);
+      c.lineTo(w / 2, h);
+      c.stroke();
+      sucker(c, w / 2, h / 2, m * 0.36, line, k === 'sucker-now' ? lime : paper);
+    } else if (k === 'bubbles') {
+      const run = thinking && !RM.matches;
+      const tt = run ? (t - tThink) : 0;
+      [0, 1, 2].forEach((i) => {
+        const p = run ? ((tt * 0.6 + i / 3) % 1) : [0.15, 0.5, 0.82][i];
+        const r = m * (0.1 + 0.045 * i) * (0.75 + 0.4 * p);
+        const x = w * (0.22 + 0.28 * i) + (run ? Math.sin(tt * 3 + i * 2) * m * 0.05 : 0);
+        const y = h - p * h * 0.85 - r;
+        c.globalAlpha = run ? Math.min(1, (1 - p) * 3) : 1;
+        bubble(c, x, y, r, line);
+      });
+      c.globalAlpha = 1;
+    }
+  };
+
+  const all = [...document.querySelectorAll<HTMLCanvasElement>('[data-etch]')];
+  const redraw = () => {
+    tone();
+    const t = performance.now() / 1000;
+    all.forEach((cv) => draw(cv, t));
+  };
+  let raf = 0;
+  const loop = () => {
+    raf = 0;
+    const t = performance.now() / 1000;
+    all.filter((cv) => cv.dataset.etch === 'waves' || cv.dataset.etch === 'bubbles').forEach((cv) => draw(cv, t));
+    if (!still() || thinking) raf = requestAnimationFrame(loop);
+  };
+  const kick = () => {
+    if (!raf && (!still() || thinking)) raf = requestAnimationFrame(loop);
+  };
+
+  new ResizeObserver(redraw).observe(document.body);
+  new MutationObserver(() => {
+    redraw();
+    kick();
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
+  RM.addEventListener('change', () => {
+    redraw();
+    kick();
+  });
+
+  const label = document.querySelector<HTMLElement>('[data-think-label]');
+  document.querySelector('[data-think-toggle]')?.addEventListener('click', () => {
+    if (thinking) return;
+    thinking = true;
+    tThink = performance.now() / 1000;
+    if (label) label.textContent = 'denkt nach';
+    kick();
+    setTimeout(() => {
+      thinking = false;
+      if (label) label.textContent = 'Antwort bereit';
+      redraw();
+    }, 3600);
+  });
+
+  redraw();
+  kick();
+</script>
