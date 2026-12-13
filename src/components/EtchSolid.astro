@@ -1,0 +1,45 @@
+---
+/**
+ * Gestochener Körper (Kupferstich, gleiche Technik wie der Oktopus) für die drei Säulen:
+ * Kugel = Design, Würfel = Strategie, Kegel = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
+ * Rein dekorativ, ruhend. Linien in Textfarbe, im dunklen Theme Lime. Zeichnet bei Größen- und Theme-Wechsel neu.
+ */
+interface Props {
+  kind: 'sphere' | 'cube' | 'cone';
+  class?: string;
+}
+const { kind, class: cls = '' } = Astro.props;
+---
+<span class:list={['etch-solid', cls]} data-etch-solid={kind} aria-hidden="true"><canvas></canvas></span>
+
+<style is:global>
+  .etch-solid { --etch-line: var(--color-paper); position: relative; display: block; color: var(--etch-line); }
+  [data-theme='dark'] .etch-solid { --etch-line: var(--color-lime); }
+  .etch-solid canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  import { sphere, cube, cone } from '../lib/octopus/etch';
+
+  const els = [...document.querySelectorAll<HTMLElement>('[data-etch-solid]')];
+  const paint = (el: HTMLElement) => {
+    const cv = el.querySelector('canvas')!;
+    const d = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(el.offsetWidth * d);
+    const h = Math.round(el.offsetHeight * d);
+    if (!w || !h) return;
+    cv.width = w;
+    cv.height = h;
+    const c = cv.getContext('2d')!;
+    const line = getComputedStyle(el).color;
+    const m = Math.min(w, h);
+    const k = el.dataset.etchSolid;
+    if (k === 'sphere') sphere(c, w / 2, h / 2, m * 0.42, 11, line);
+    else if (k === 'cube') cube(c, w / 2, h / 2 + m * 0.04, m * 0.4, line);
+    else cone(c, w / 2, h / 2, m * 0.36, m * 0.74, line);
+  };
+  const all = () => els.forEach(paint);
+  const ro = new ResizeObserver((en) => en.forEach((e) => paint(e.target as HTMLElement)));
+  els.forEach((el) => ro.observe(el));
+  new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
