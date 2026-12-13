@@ -3,31 +3,32 @@
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/jost';
 
+/* Hell ist der Standard (kein data-theme-Attribut). Tokens sind semantisch: ink = Grund, paper = Text. */
 @theme {
-  --color-ink: #0a0a0d;
-  --color-ink-2: #121218;
-  --color-line: #24242d;
-  --color-paper: #f2f0ea;
-  --color-mute: #8d8b95;
-  --color-lime: #c6ff3d;
-  --color-lime-fg: #c6ff3d; /* Lime als Textfarbe, im hellen Theme abgedunkelt */
-  --color-on-lime: #0a0a0d; /* Text auf Lime, immer dunkel */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-}
-
-:root { --dot-hot: 198 255 61; --dot-rest: 242 240 234; }
-
-/* Helles Theme: gleiche Tokens, andere Werte. Umschalten über <html data-theme="light">. */
-[data-theme='light'] {
   --color-ink: #f6f5f0;
   --color-ink-2: #ffffff;
   --color-line: #dedcd3;
   --color-paper: #0a0a0d;
   --color-mute: #5c5a63;
+  --color-lime: #c6ff3d;
   --color-lime-fg: #0a0a0d; /* hell: Akzent nur auf Flächen (Buttons), Text bleibt dunkel */
-  --dot-hot: 10 10 13;
-  --dot-rest: 10 10 13;
+  --color-on-lime: #0a0a0d; /* Text auf Lime, immer dunkel */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root { --dot-hot: 10 10 13; --dot-rest: 10 10 13; }
+
+/* Dunkles Theme: gleiche Tokens, andere Werte. Umschalten über das Attribut data-theme="dark" am Wurzelelement. */
+[data-theme='dark'] {
+  --color-ink: #0a0a0d;
+  --color-ink-2: #121218;
+  --color-line: #24242d;
+  --color-paper: #f2f0ea;
+  --color-mute: #8d8b95;
+  --color-lime-fg: #c6ff3d; /* dunkel: Lime darf auch Textfarbe sein */
+  --dot-hot: 198 255 61;
+  --dot-rest: 242 240 234;
 }
 
 /* Bauhaus: Papiergrund, Haarlinien, präzise Geometrie, Jost (geometrische Grotesk in der Futura-Tradition) für alle Rollen,

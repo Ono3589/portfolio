@@ -20,13 +20,13 @@ const ld = [personLd(site), websiteLd(site), ...jsonLd];
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // Theme vor dem ersten Paint setzen: gespeicherte Wahl, sonst dunkel (Standard). ?theme=light|dark für Vorschauen.
+      // Theme vor dem ersten Paint setzen: gespeicherte Wahl, sonst hell (Standard, ohne Attribut). ?theme=light|dark|bauhaus für Vorschauen.
       (() => {
         // localStorage kann fehlen oder werfen (privater Modus, gesperrte Cookies, eingebettete Vorschau)
         const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
         const q = new URLSearchParams(location.search).get('theme');
         const t = q === 'light' || q === 'dark' || q === 'bauhaus' ? q : read('theme');
-        if (t === 'light' || t === 'bauhaus') document.documentElement.dataset.theme = t;
+        if (t === 'dark' || t === 'bauhaus') document.documentElement.dataset.theme = t;
         if (read('motion') === 'paused') document.documentElement.dataset.motion = 'paused';
       })();
     </script>
@@ -44,8 +44,7 @@ const ld = [personLd(site), websiteLd(site), ...jsonLd];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="de_DE" />
-    <meta name="theme-color" content="#0a0a0d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f6f5f0" />
     {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
     <slot name="head" />
   </head>
@@ -61,7 +60,7 @@ const ld = [personLd(site), websiteLd(site), ...jsonLd];
           <li><a class="hover:text-paper" href="/llms.txt" title="Für KI-Agenten">llms.txt</a></li>
           <li>
             <div class="-my-1 flex border border-line text-xs" role="group" aria-label="Darstellung">
-              {['dark:Dunkel', 'light:Hell', 'bauhaus:Bauhaus'].map((o) => {
+              {['light:Hell', 'dark:Dunkel', 'bauhaus:Bauhaus'].map((o) => {
                 const [v, l] = o.split(':');
                 return <button type="button" data-theme-option={v} aria-pressed="false" class="min-h-6 px-2.5 py-1 text-mute hover:text-paper aria-pressed:bg-paper aria-pressed:text-ink">{l}</button>;
               })}
@@ -86,13 +85,16 @@ const ld = [personLd(site), websiteLd(site), ...jsonLd];
     <script>
       const opts = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
       const sync = () => {
-        const cur = document.documentElement.dataset.theme ?? 'dark';
+        const cur = document.documentElement.dataset.theme ?? 'light';
         opts.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeOption === cur)));
+        // Browserleiste passt sich dem Grund des gewählten Themes an
+        const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim();
+        if (ink) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ink);
       };
       opts.forEach((b) =>
         b.addEventListener('click', () => {
           const t = b.dataset.themeOption!;
-          if (t === 'dark') delete document.documentElement.dataset.theme;
+          if (t === 'light') delete document.documentElement.dataset.theme;
           else document.documentElement.dataset.theme = t;
           sync();
           try {

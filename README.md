@@ -58,14 +58,14 @@ docs/case-study-vorlage.md
 
 **Empfehlung: Cloudflare Pages** (Alternative: Vercel). Beides funktioniert ohne Codeänderung, da die Seite rein statisch ist.
 
-- Cloudflare Pages: Build `npm run build`, Output `dist`, Umgebungsvariable `SITE_URL=https://<deine-domain>`. Kostenlos, unbegrenzte Bandbreite, schnelles CDN, später Workers für eine echte KI-Konsole.
+- Domain: `https://odifranco.de` (Standard in `astro.config.mjs`, per `SITE_URL` überschreibbar). Dort läuft noch das alte Portfolio, beim Umzug die DNS-Einträge auf den neuen Host umstellen.
+- Cloudflare Pages: Build `npm run build`, Output `dist`, Umgebungsvariable `SITE_URL=https://odifranco.de`. Kostenlos, unbegrenzte Bandbreite, schnelles CDN, später Workers für eine echte KI-Konsole.
 - Vercel: Repo importieren, Framework „Astro“ wird erkannt, `SITE_URL` setzen. Sehr komfortable Preview-Deployments pro Branch.
 
 ## Annahmen (bitte prüfen)
 
 Alle Annahmen sind im Code mit `ANNAHME` markiert (`grep -rn ANNAHME src`).
 
-- **Domain**: `https://onofrio.design` ist ein Platzhalter (`astro.config.mjs`, `SITE_URL`).
 - **Texte**: Positionierung, Summary und Skills sind Entwürfe auf Basis von odifranco.de (Designer seit 2013, KI aktiv seit 2024, UX Lead).
 - **Kontakt**: E-Mail von odifranco.de übernommen, LinkedIn fehlt noch.
 - **Cases**: Instagrid Design System und Instagrid App sind Gerüste mit Platzhaltertext, ohne Jahr und Kennzahlen. Der KI-Case ist ein reines Beispiel mit Beispielzahlen. Weitere Cases von odifranco.de (Smartglasses, MeasureOn, E-Bike Remote, Car Infotainment) folgen.
