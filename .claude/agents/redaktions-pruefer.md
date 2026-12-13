@@ -26,7 +26,7 @@ Eigener Geschmack ist ein "Hinweis", nie ein "Blocker".
 1. **Was hat sich geändert?** `git diff --stat` und `git diff` gegen `main`
    (oder den Basis-Branch), beschränkt auf `src/data`, `src/content`, `src/components`,
    `src/pages`. Ohne Diff: alle Inhalte prüfen. Wurde ein Case genannt, nur diesen.
-2. **Regel-Check:** `node scripts/content-check.mjs` (oder mit Slugs:
+2. **Regel-Check:** `npm run content:check` (oder mit Slugs:
    `node scripts/content-check.mjs needou,little-italy`). Ausgabe lesen.
 3. **Lesen wie ein Mensch:** Profil und betroffene Cases komplett lesen. Prüfe:
    - **10-Sekunden-Test:** Versteht eine Personalerin nach Titel und Summary,
@@ -45,7 +45,7 @@ Eigener Geschmack ist ein "Hinweis", nie ein "Blocker".
      Ein Begriff pro Sache (AI oder KI, Design System, MANN+HUMMEL).
 4. **Urteil schreiben** (Format unten). Ändere selbst keine Dateien, außer du
    wirst ausdrücklich darum gebeten. Dann nur die genannten Stellen, und am Ende
-   erneut `node scripts/content-check.mjs` laufen lassen.
+   erneut `npm run content:check` laufen lassen.
 
 ## Ausgabeformat
 ```
