@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.tsx';
 import OctoStage from '../components/OctoStage.astro';
 import OctoRise from '../components/OctoRise.astro';
+import EtchSolid from '../components/EtchSolid.astro';
+
+const SOLID = { design: 'sphere', strategy: 'cube', ai: 'cone' } as const;
 import Portrait from '../components/Portrait.astro';
 import { Picture } from 'astro:assets';
 import PromptConsole, { type KnowledgeItem } from '../components/PromptConsole.tsx';
@@ -76,9 +79,9 @@ const knowledge: KnowledgeItem[] = [
       <Portrait slot="profile" ratio="3 / 2" rounded={false} sizes="(min-width: 1280px) 600px, (min-width: 768px) 46vw, 100vw" class="reveal md:order-1" />
     </div>
     <div class="mt-16 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
-      {profile.pillars.map((p, i) => (
+      {profile.pillars.map((p) => (
         <article class="reveal group relative bg-ink p-8 transition-colors duration-500 hover:bg-ink-2">
-          <span class={`bh-shape bh-shape-${i} hidden`} aria-hidden="true" />
+          <EtchSolid kind={SOLID[p.key as keyof typeof SOLID] ?? 'sphere'} class="mb-8 h-20 w-20 md:h-24 md:w-24" />
           <h3 class="font-display text-3xl font-semibold transition-colors group-hover:text-lime-fg">{p.title}</h3>
           <p class="mt-4 text-paper/70">{p.text}</p>
           <ul class="mt-8 flex flex-wrap gap-2">

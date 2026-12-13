@@ -7,7 +7,6 @@ import Base from '../../layouts/Base.astro';
 import { profile } from '../../data/profile';
 const pillars = profile.pillars.slice(0, 3);
 const solids = ['sphere', 'cube', 'cone'];
-const career = [...profile.career].slice(0, 5);
 ---
 <Base title="Entwurf: Kupferstich-Elemente" description="Interne Entwurfsseite.">
   <meta slot="head" name="robots" content="noindex" />
@@ -15,11 +14,12 @@ const career = [...profile.career].slice(0, 5);
   <div class="mx-auto max-w-7xl px-6 pb-28 pt-36">
     <h1 class="font-display text-4xl font-semibold tracking-tight md:text-6xl">Kupferstich-Elemente</h1>
     <p class="mt-6 max-w-2xl text-lg text-paper/75">
-      Fünf Vorschläge in derselben Technik wie der Oktopus: Linien, deren Stärke dem Licht von links oben folgt. Jeder Vorschlag steht in dem Ausschnitt der Seite, in dem er sitzen könnte. Lime nur dort, wo heute schon Lime ist.
+      Vier Vorschläge in derselben Technik wie der Oktopus: Linien, deren Stärke dem Licht von links oben folgt. Jeder Vorschlag steht in dem Ausschnitt der Seite, in dem er sitzen könnte. Lime nur dort, wo heute schon Lime ist.
     </p>
 
     <section class="mt-24" aria-labelledby="k1">
       <h2 id="k1" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">1 Drei gestochene Körper für die Säulen</h2>
+      <p class="mt-4 max-w-2xl text-sm text-mute">Gewählt und auf der Startseite im Abschnitt Profil eingebaut.</p>
       <p class="mt-4 max-w-2xl text-paper/75">Kugel für Design, Würfel für Strategie, Kegel für AI. Das greift Kreis, Quadrat und Dreieck aus dem Bauhaus-Theme auf, nur räumlich und gestochen. Ruhend.</p>
       <div class="mt-10 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
         {pillars.map((p, i) => (
@@ -60,23 +60,8 @@ const career = [...profile.career].slice(0, 5);
       </div>
     </section>
 
-    <section class="mt-28" aria-labelledby="k4">
-      <h2 id="k4" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">4 Saugnäpfe als Stationen im Werdegang</h2>
-      <p class="mt-4 max-w-2xl text-paper/75">Jede Station bekommt einen gestochenen Saugnapf auf einer Haarlinie, wie an der Innenseite eines Arms. Die heutige Station hat einen Lime-Grund. Ruhend.</p>
-      <ol class="mt-10 border-t border-line">
-        {career.map((c, i) => (
-          <li class="grid grid-cols-[2.75rem_1fr] items-center gap-4 border-b border-line py-4 sm:grid-cols-[2.75rem_10rem_1fr_1fr] sm:gap-6">
-            <canvas class="h-11 w-11" data-etch={i === 0 ? 'sucker-now' : 'sucker'} aria-hidden="true"></canvas>
-            <span class="text-sm text-mute sm:text-base">{c.period}</span>
-            <span class="font-display text-lg font-semibold max-sm:col-start-2">{c.company}</span>
-            <span class="text-paper/75 max-sm:col-start-2">{c.role}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-
     <section class="mt-28" aria-labelledby="k5">
-      <h2 id="k5" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">5 Luftblasen als Denk-Anzeige</h2>
+      <h2 id="k5" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">4 Luftblasen als Denk-Anzeige</h2>
       <p class="mt-4 max-w-2xl text-paper/75">Statt der drei springenden Punkte steigen drei gestochene Blasen auf, solange die Konsole antwortet. Bei reduzierter Bewegung stehen sie still, der Text „denkt nach“ bleibt.</p>
       <div class="mt-10 max-w-xl overflow-hidden rounded-3xl border border-line bg-ink-2">
         <div class="space-y-4 p-5">
@@ -100,20 +85,16 @@ const career = [...profile.career].slice(0, 5);
 </style>
 
 <script>
-  import { sphere, cube, cone, waves, guilloche, sucker, bubble } from '../../lib/octopus/etch';
+  import { sphere, cube, cone, waves, guilloche, bubble } from '../../lib/octopus/etch';
 
   const root = document.documentElement;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => RM.matches || root.dataset.motion === 'paused';
   const probe = document.querySelector<HTMLElement>('[data-etch-probe]')!;
-  let line = '#000';
-  let paper = '#fff';
-  let lime = '#c6ff3d';
+  let line = '';
   const tone = () => {
     const cs = getComputedStyle(probe);
     line = cs.color;
-    paper = cs.backgroundColor;
-    lime = cs.borderTopColor;
   };
 
   let thinking = false;
@@ -137,15 +118,7 @@ const career = [...profile.career].slice(0, 5);
     else if (k === 'cone') cone(c, w / 2, h / 2, m * 0.36, m * 0.74, line);
     else if (k === 'waves') waves(c, w, h, { lines: Math.round(h / (7 * d)), t, fade: 'down', color: line });
     else if (k === 'seal') guilloche(c, w / 2, h / 2, m * 0.48, line, d * 0.5);
-    else if (k === 'sucker' || k === 'sucker-now') {
-      c.strokeStyle = line;
-      c.lineWidth = d;
-      c.beginPath();
-      c.moveTo(w / 2, 0);
-      c.lineTo(w / 2, h);
-      c.stroke();
-      sucker(c, w / 2, h / 2, m * 0.36, line, k === 'sucker-now' ? lime : paper);
-    } else if (k === 'bubbles') {
+    else if (k === 'bubbles') {
       const run = thinking && !RM.matches;
       const tt = run ? (t - tThink) : 0;
       [0, 1, 2].forEach((i) => {
