@@ -46,11 +46,11 @@ export default function Hero({ prefix, roles, subline, summary, availability }: 
 
   return (
     <section data-hero className="relative">
-      <div data-hero-inner className="relative flex min-h-dvh items-end overflow-hidden pb-20 pt-32">
+      <div className="relative flex min-h-dvh items-end overflow-hidden pb-20 pt-32">
       <div className="dot-field absolute inset-0 md:hidden"><DotField /></div>
       <GeoField />
 
-      <div data-hero-copy className="relative mx-auto w-full max-w-7xl px-6">
+      <div className="relative mx-auto w-full max-w-7xl px-6">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
