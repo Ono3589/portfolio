@@ -1,44 +1,22 @@
 ---
 /**
  * ENTWURF, nicht für main: Skizzen, wie der Hero-Oktopus als roter Faden durch das Portfolio laufen kann.
- * 1 und 2 sind bereits echt eingebaut (Kontakt-Schlussbild, Case-Signets). Hier: Signet-Varianten und Skizzen 3 bis 6.
+ * Das Kontakt-Schlussbild ist echt eingebaut. Hier: Skizzen 3 bis 6. Das Case-Signet wurde verworfen.
  */
 import Base from '../../layouts/Base.astro';
-import OctoSignet from '../../components/OctoSignet.astro';
 import OctoStill from '../../components/OctoStill.astro';
 import { profile } from '../../data/profile';
 
-const variants = [
-  { key: 'dot', title: 'A: Arm am Lime-Punkt', text: 'Eingebaut. Der Punkt verbindet jeden Case mit dem Kreis im Hero.' },
-  { key: 'hub', title: 'B: Arm an gravierter Nabe', text: 'Näher am Hero-Bild, wirkt kleiner schwerer.' },
-  { key: 'free', title: 'C: Nur der Arm', text: 'Am ruhigsten, aber ohne Lime weniger Wiedererkennung.' },
-] as const;
 ---
 <Base title="Entwurf: Oktopus als roter Faden" description="Interne Entwurfsseite.">
   <meta slot="head" name="robots" content="noindex" />
   <div class="mx-auto max-w-7xl px-6 pb-28 pt-36">
     <h1 class="font-display text-4xl font-semibold tracking-tight md:text-6xl">Oktopus als roter Faden</h1>
     <p class="mt-6 max-w-2xl text-lg text-paper/75">
-      Entwurfsseite, nicht für die Navigation. Das Schlussbild im Kontakt und die Signets an den Cases sind auf der Startseite und den Case-Seiten schon eingebaut. Hier stehen die Varianten und die Skizzen zum Vergleich.
+      Entwurfsseite, nicht für die Navigation. Das Schlussbild im Kontakt ist auf der Startseite schon eingebaut. Hier stehen die Skizzen zum Vergleich.
     </p>
 
-    <section class="mt-24" aria-labelledby="signet-titel">
-      <h2 id="signet-titel" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">Case-Signet: ein Arm pro Case</h2>
-      <p class="mt-4 max-w-2xl text-paper/75">Jeder Case bekommt einen der acht Arme an seiner echten Stelle im Oktopus, in Reihenfolge der Cases. Beim Hover rollt sich der Arm etwas ein.</p>
-      {variants.map((v) => (
-        <div class="mt-12 border-t border-line pt-8">
-          <h3 class="font-display text-xl font-semibold">{v.title}</h3>
-          <p class="mt-2 text-sm text-mute">{v.text}</p>
-          <div class="mt-6 grid grid-cols-4 gap-6 md:grid-cols-8">
-            {Array.from({ length: 8 }, (_, a) => (
-              <div class="group rounded-2xl border border-line bg-ink-2 p-3"><OctoSignet arm={a} variant={v.key} class="w-full" /></div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </section>
-
-    <section class="mt-28" aria-labelledby="werdegang-titel">
+    <section class="mt-24" aria-labelledby="werdegang-titel">
       <h2 id="werdegang-titel" class="font-display text-3xl font-semibold tracking-tight md:text-4xl">Skizze 3: Werdegang entlang eines Arms</h2>
       <p class="mt-4 max-w-2xl text-paper/75">Ein Arm wächst beim Scrollen von der ersten Station an den Stationen entlang nach unten. Bei reduzierter Bewegung steht er voll da.</p>
       <div class="mt-10 grid grid-cols-[4.5rem_1fr] gap-6 md:grid-cols-[7rem_1fr] md:gap-10" data-career>
