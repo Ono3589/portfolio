@@ -52,6 +52,7 @@ const SPELLING = [
   { re: /Mann\s*\+\s*Hummel|MANN\s+\+\s+HUMMEL|Mann\+Hummel/, fix: 'MANN+HUMMEL' },
   { re: /\bUser Experience Design\b/, fix: 'UX Design (einheitlich)' },
   { re: /\bE-?mail\b(?!-)/, fix: 'E-Mail' },
+  { re: /\bKI\b|\bKI-\w+/, fix: 'AI (nie KI, CONTENT.md §2)' },
 ];
 const WORDNUM = { zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, dreizehn: 13, vierzehn: 14, fünfzehn: 15 };
 
@@ -269,10 +270,6 @@ function walk(dir, out = []) {
 
 // ---------- Gesamtblick ----------
 function crossChecks(ctx) {
-  // §2 AI vs. KI gemischt
-  const ai = ctx.allText.filter((t) => /\bAI\b/.test(t.text));
-  const ki = ctx.allText.filter((t) => /\bKI\b/.test(t.text));
-  if (ai.length && ki.length) add('hint', '§2 Schreibweise', ki.map((t) => t.where.split(' ')[0]).slice(0, 3).join(', '), `AI (${ai.length}×) und KI (${ki.length}×) gemischt.`, 'Einen Begriff festlegen (CONTENT.md §2).');
   // Vorlage aktuell?
   if (existsSync(CFG.template) && /^draft:/m.test(readFileSync(CFG.template, 'utf8'))) add('hint', '§1 Vorlage', CFG.template, 'Vorlage nutzt noch draft: true statt status: draft|live und kennt aiVisible nicht.', 'Vorlage an content.config.ts anpassen.');
 }

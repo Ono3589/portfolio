@@ -29,7 +29,7 @@ dem Subagent `redaktions-pruefer` (liest wie ein Mensch, schlägt Formulierungen
   `outcome` sind dringend empfohlen (Hinweis).
 - `related` verweist nur auf existierende Cases. Verweist ein Live-Case auf einen
   Entwurf, läuft der Link ins Leere (Hinweis).
-- Ein `aiUsage` mit Level `zentral` braucht eine Beschreibung, was die KI gemacht
+- Ein `aiUsage` mit Level `zentral` braucht eine Beschreibung, was die AI gemacht
   hat und was Onofrio selbst entschieden hat.
 
 ## §2 Stimme
@@ -39,7 +39,8 @@ dem Subagent `redaktions-pruefer` (liest wie ein Mensch, schlägt Formulierungen
 - Ruhig, konkret, selbstbewusst ohne Superlative. Belege statt Behauptungen:
   Zahl, Zeitraum, Teamgröße, Ergebnis.
 - Ein Begriff, eine Schreibweise. Festgelegt:
-  - **AI** (nicht gemischt mit KI auf derselben Seite). *Offen: Onofrio entscheidet AI oder KI.*
+  - **AI**, nie KI (entschieden von Onofrio am 13.12.2026). Gilt auch für Zusammensetzungen:
+    AI-Workflows, AI-Prototyping, AI-Einsatz.
   - **Design System** (zwei Wörter, kein Bindestrich), **UX**, **CX**, **Web-App**,
     **MANN+HUMMEL** (Großbuchstaben, Pluszeichen ohne Leerzeichen).
   - Zeiträume als `2020 – 2023` mit Halbgeviertstrich und Leerzeichen, laufend als `seit 2025`.
