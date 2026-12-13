@@ -2,7 +2,7 @@ import type { CollectionEntry } from 'astro:content';
 import { profile } from '../data/profile';
 
 /** schema.org JSON-LD für Suchmaschinen und KI-Agenten. */
-export function personLd(site: URL) {
+export function personLd(site: URL, imageUrl?: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -15,6 +15,7 @@ export function personLd(site: URL) {
     knowsAbout: profile.pillars.flatMap((p) => p.skills),
     knowsLanguage: profile.languages,
     email: profile.links.email || undefined,
+    image: imageUrl,
     sameAs: [profile.links.linkedin, profile.links.github].filter(Boolean),
   };
 }
@@ -46,6 +47,7 @@ export function caseLd(entry: CollectionEntry<'cases'>, site: URL) {
     genre: d.industry,
     keywords: [...d.services, ...d.tools].join(', '),
     url: new URL(`/cases/${entry.id}/`, site).href,
+    ...(d.cover ? { image: new URL(d.cover.image.src, site).href } : {}),
     ...(d.liveUrl ? { sameAs: d.liveUrl } : {}),
   };
 }
@@ -53,12 +55,22 @@ export function caseLd(entry: CollectionEntry<'cases'>, site: URL) {
 /** Kompakte, stabile JSON-Repräsentation einer Case Study für Agenten. */
 export function caseJson(entry: CollectionEntry<'cases'>, site: URL) {
   // Pflegefelder (Status, Freigabe, interne Notiz) gehören nicht in die öffentliche Ausgabe.
-  const { status: _status, aiVisible: _ai, internalNote: _note, related, ...data } = entry.data;
+  const { status: _status, aiVisible: _ai, internalNote: _note, related, cover, gallery, ...data } = entry.data;
+  // Bilder als absolute URL mit Alt-Text, damit Agenten sie direkt zitieren können.
+  const img = (i: { image: { src: string; width: number; height: number }; alt: string; caption?: string | null }) => ({
+    url: new URL(i.image.src, site).href,
+    width: i.image.width,
+    height: i.image.height,
+    alt: i.alt,
+    ...(i.caption ? { caption: i.caption } : {}),
+  });
   return {
     id: entry.id,
     url: new URL(`/cases/${entry.id}/`, site).href,
     markdown: new URL(`/cases/${entry.id}.md`, site).href,
     ...data,
+    ...(cover ? { cover: img(cover) } : {}),
+    images: gallery.map(img),
     related: related.map((r) => r.id),
     body: entry.body ?? '',
   };

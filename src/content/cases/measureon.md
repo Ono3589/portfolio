@@ -27,6 +27,19 @@ outcomes:
 - metric: App-Store-Bewertung
   value: 2,5 → 4,5
   context: innerhalb von sechs Monaten
+cover:
+  image: ../../assets/cases/measureon/app-grundriss.webp
+  alt: 'Zwei Hände halten ein Smartphone mit der MeasureOn App, auf dem Display ein vermessener Raumgrundriss.'
+gallery:
+- image: ../../assets/cases/measureon/handwerker.webp
+  alt: 'Handwerker misst auf einer Baustelle mit einem Laser-Entfernungsmesser, im Vordergrund ein Tablet auf Bauplänen.'
+  caption: 'Im Einsatz auf der Baustelle'
+- image: ../../assets/cases/measureon/tagebuchstudie.webp
+  alt: 'Whiteboard mit gelben und pinken Haftnotizen aus der Auswertung der Tagebuchstudie.'
+  caption: 'Auswertung der Tagebuchstudie'
+- image: ../../assets/cases/measureon/screens.webp
+  alt: 'Vier Screens der App: Grundrisse zeichnen, Fotoaufmaß, Notizen und digitales Aufmaßblatt.'
+  caption: 'Die vier Kernfunktionen der überarbeiteten App'
 related:
 - instagrid
 internalNote: 'Quelle: odifranco.de + Positionierungsdokument.'

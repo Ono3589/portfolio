@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.tsx';
 import OctoStage from '../components/OctoStage.astro';
+import Portrait from '../components/Portrait.astro';
+import { Picture } from 'astro:assets';
 import PromptConsole, { type KnowledgeItem } from '../components/PromptConsole.tsx';
 import { profile } from '../data/profile';
 import { getAiCases, getCases } from '../lib/cases';
@@ -52,7 +54,10 @@ const knowledge: KnowledgeItem[] = [
   <Hero client:load prefix={profile.heroPrefix} roles={profile.heroWords} subline={profile.heroSubline} summary={profile.summary} availability={profile.availability} />
 
   <section id="profil" class="mx-auto max-w-7xl px-6 py-28">
-    <h2 class="reveal max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{profile.headline}</h2>
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+      <h2 class="reveal font-display text-4xl font-semibold leading-tight tracking-tight md:order-2 md:text-5xl xl:text-6xl">{profile.headline}</h2>
+      <Portrait slot="profile" ratio="3 / 2" rounded={false} sizes="(min-width: 1280px) 600px, (min-width: 768px) 46vw, 100vw" class="reveal md:order-1" />
+    </div>
     <div class="mt-16 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
       {profile.pillars.map((p, i) => (
         <article class="reveal group relative bg-ink p-8 transition-colors duration-500 hover:bg-ink-2">
@@ -69,7 +74,9 @@ const knowledge: KnowledgeItem[] = [
 
   <section id="werdegang" class="mx-auto max-w-7xl px-6 pb-28" aria-labelledby="werdegang-titel">
     <h2 id="werdegang-titel" class="reveal font-display text-3xl font-semibold tracking-tight md:text-4xl">Werdegang</h2>
-    <ol class="mt-10 border-t border-line">
+    <div class="mt-10 grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
+    <Portrait slot="career" ratio="2 / 3" sizes="(min-width: 1280px) 380px, (min-width: 768px) 30vw, 100vw" class="reveal self-start max-md:max-w-sm md:sticky md:top-28" />
+    <ol class="border-t border-line">
       {profile.career.map((c) => (
         <li class="reveal grid gap-1 border-b border-line py-5 sm:grid-cols-[10rem_1fr_1fr] sm:gap-6">
           <span class="text-sm text-mute sm:text-base">{c.period}</span>
@@ -78,6 +85,7 @@ const knowledge: KnowledgeItem[] = [
         </li>
       ))}
     </ol>
+    </div>
   </section>
 
   <section id="arbeit" class="mx-auto max-w-7xl px-6 py-28">
@@ -85,6 +93,11 @@ const knowledge: KnowledgeItem[] = [
     <div class="mt-14 grid gap-6 md:grid-cols-2">
       {cases.map((c) => (
         <a href={`/cases/${c.id}/`} class="bh-card reveal group relative overflow-hidden rounded-3xl border border-line bg-ink-2 p-8 transition-colors hover:border-mute">
+          {c.data.cover && (
+            <div class="case-img -mx-8 -mt-8 mb-8 aspect-[16/10] overflow-hidden border-b border-line">
+              <Picture src={c.data.cover.image} alt="" formats={['avif', 'webp']} widths={[480, 720, 960]} sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+            </div>
+          )}
           <div class="relative flex items-center justify-between text-xs text-mute">
             <span>{[c.data.client, c.data.period || c.data.year].filter(Boolean).join(" · ")}</span>
             <span class="flex gap-1.5">{c.data.role.map((r) => <span class="rounded-full border border-line px-2 py-0.5">{r}</span>)}</span>
@@ -115,7 +128,8 @@ const knowledge: KnowledgeItem[] = [
   </section>
 
   <section id="kontakt" class="border-t border-line">
-    <div class="mx-auto max-w-7xl px-6 py-28">
+    <div class="mx-auto grid max-w-7xl gap-14 px-6 py-28 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div>
       <h2 class="reveal font-display text-[clamp(2.5rem,7vw,6rem)] font-semibold leading-none tracking-tight">
         Lass uns etwas<br /><span class="text-lime-fg">Neues</span> bauen.
       </h2>
@@ -125,6 +139,11 @@ const knowledge: KnowledgeItem[] = [
           {profile.links.email}
         </a>
       )}
+      </div>
+      <div>
+        <Portrait slot="contact" ratio="3 / 2" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 42vw, 100vw" class="reveal" />
+        {profile.photoCredit && <p class="mt-3 text-sm text-mute">Fotos: {profile.photoCredit}</p>}
+      </div>
     </div>
   </section>
 </Base>
