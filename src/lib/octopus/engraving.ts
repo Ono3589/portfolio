@@ -23,6 +23,11 @@ export interface OctoParams {
   ly: number;
   /** Skalierung des Lime-Kreises (1 = Studie, 1.798 = ganzes Feld) */
   disk: number;
+  /**
+   * Länge der Arme 0..1 (Einziehen). Anders als grow schneidet das nichts ab: der ganze Arm wird
+   * entlang seiner Spirale kürzer, die Spitze bleibt spitz, die Basis behält fast ihre Dicke.
+   */
+  len?: number;
 }
 
 const S = 0.10685092371431336;
@@ -98,7 +103,7 @@ export class Engraving {
     this.K = this.W / 100;
   }
 
-  private arm(phi: number, tot: number) {
+  private arm(phi: number, tot: number, len: number) {
     const { X, Y } = this;
     let x = 50 + S * R0 * Math.cos(phi);
     let y = 50 + S * R0 * Math.sin(phi);
@@ -107,8 +112,8 @@ export class Engraving {
       X[i] = x;
       Y[i] = y;
       const p = phi + (T * (Math.exp((LG * i) / N) - 1)) / (G - 1);
-      x += Math.cos(p) * DS;
-      y += Math.sin(p) * DS;
+      x += Math.cos(p) * DS * len;
+      y += Math.sin(p) * DS * len;
     }
     const { NX, NY } = this;
     for (let i = 0; i <= N; i++) {
@@ -156,11 +161,15 @@ export class Engraving {
       const phi = ((22.5 + 45 * a) * Math.PI) / 180 + P.rot;
       const g = Math.min(1, Math.max(0, P.grow - a * 0.03));
       if (g <= 0.002) continue;
-      this.arm(phi, P.tot + P.amp * Math.sin(P.wave + (a * Math.PI) / 4));
+      const len = Math.max(0, Math.min(1, P.len ?? 1));
+      // Eingezogene Arme bleiben an der Basis kräftig, Saugnäpfe schrumpfen mit dem Abstand zwischen ihnen
+      const thick = 0.4 + 0.6 * len;
+      const cup = Math.min(1, len / thick);
+      this.arm(phi, P.tot + P.amp * Math.sin(P.wave + (a * Math.PI) / 4), len);
       const n = Math.max(2, Math.min(N + 1, Math.ceil(g * N) + 1));
       for (let i = 0; i < n; i++) {
         const u = i / N;
-        H[i] = prof(u) * 0.8 * (g < 1 ? sstep(0, 0.1, g - u) : 1);
+        H[i] = prof(u) * 0.8 * thick * (g < 1 ? sstep(0, 0.1, g - u) : 1);
       }
 
       // Gravur: acht Linien entlang des Arms, Breite nach Lambert-Licht eines Zylinders
@@ -191,8 +200,8 @@ export class Engraving {
         if (i >= n) break;
         const u = i / N;
         const sc = g < 1 ? sstep(u + 0.02, u + 0.1, g) : 1;
-        const h = prof(u) * 0.8;
-        const rs = h * rr * sc;
+        const h = prof(u) * 0.8 * thick;
+        const rs = h * rr * sc * cup;
         if (rs < 0.1) continue;
         const x = X[i] + NX[i] * h * o;
         const y = Y[i] + NY[i] * h * o;

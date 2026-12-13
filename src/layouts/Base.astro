@@ -23,10 +23,12 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
     <script is:inline>
       // Theme vor dem ersten Paint setzen: gespeicherte Wahl, sonst dunkel (Standard). ?theme=light|dark für Vorschauen.
       (() => {
+        // localStorage kann fehlen oder werfen (privater Modus, gesperrte Cookies, eingebettete Vorschau)
+        const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
         const q = new URLSearchParams(location.search).get('theme');
-        const t = q === 'light' || q === 'dark' || q === 'bauhaus' ? q : localStorage.getItem('theme');
+        const t = q === 'light' || q === 'dark' || q === 'bauhaus' ? q : read('theme');
         if (t === 'light' || t === 'bauhaus') document.documentElement.dataset.theme = t;
-        try { if (localStorage.getItem('motion') === 'paused') document.documentElement.dataset.motion = 'paused'; } catch {}
+        if (read('motion') === 'paused') document.documentElement.dataset.motion = 'paused';
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -52,7 +54,7 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-lime focus:px-3 focus:py-2 focus:text-on-lime">Zum Inhalt springen</a>
     <header class="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink">
       <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 text-sm" aria-label="Hauptnavigation">
-        <a href="/" class="flex items-center gap-2.5 font-display text-base font-semibold tracking-tight"><OctoMark className="h-7 w-7" target />{profile.givenName}</a>
+        <a href="/" class="flex items-center gap-2.5 font-display text-base font-semibold tracking-tight"><OctoMark className="h-7 w-7" />{profile.givenName}</a>
         <ul class="flex gap-4 text-paper/80 sm:gap-6">
           <li class="hidden md:block"><a class="hover:text-paper" href="/#arbeit">Arbeit</a></li>
           <li class="hidden md:block"><a class="hover:text-paper" href="/#profil">Profil</a></li>
@@ -93,8 +95,10 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
           const t = b.dataset.themeOption!;
           if (t === 'dark') delete document.documentElement.dataset.theme;
           else document.documentElement.dataset.theme = t;
-          localStorage.setItem('theme', t);
           sync();
+          try {
+            localStorage.setItem('theme', t);
+          } catch {}
         }),
       );
       sync();

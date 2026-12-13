@@ -1,23 +1,17 @@
 ---
 /**
  * Hero-Oktopus: der Kupferstich K2, live gezeichnet (src/lib/octopus/engraving.ts).
- * Zustände: Erwachen (Arme wachsen und rollen sich ein), Atmen, Licht folgt dem Zeiger,
- * beim Scrollen Drehung um 45°, dann wird er zur Silhouette und fliegt ins Nav-Logo.
- * Nur ab md. Bei reduzierter Bewegung ruhend, ohne Flug. Ohne JavaScript als statische Maske.
- * Die Klasse html.octo-armed setzt index.astro schon im <head>, damit nichts aufblitzt.
+ * Zustände: Erwachen (Arme wachsen und rollen sich ein), Atmen, Licht folgt dem Zeiger.
+ * Beim Scrollen dreht er sich spiralförmig in die Tiefe, die Tentakeln werden entlang ihrer Spirale kürzer
+ * und rollen sich in die Mitte ein,
+ * der Lime-Kreis bleibt fast stehen, am Ende blendet alles aus. Das Nav-Logo ist die ganze Zeit sichtbar.
+ * Nur ab md. Bei reduzierter Bewegung ruhend. Ohne JavaScript als statische Maske.
+ * Die Klasse html.octo-armed setzt index.astro schon im <head>, damit der Kreis nicht aufblitzt.
  */
-import { OCTO } from '../data/octopus';
-const [hx, hy, hr] = OCTO.hub;
 ---
 <div class="octo-stage" data-octo-stage aria-hidden="true">
   <div class="octo-disk" data-octo-disk></div>
   <canvas class="octo-layer" data-octo-canvas></canvas>
-  <svg class="octo-layer octo-sil" data-octo-sil viewBox="0 0 100 100">
-    <g fill="var(--color-on-lime)">
-      <circle cx={hx} cy={hy} r={hr} />
-      {OCTO.arms.map((d) => <path d={d} />)}
-    </g>
-  </svg>
   <noscript><span class="octo-static"><span class="octo-static-disk"><span></span></span></span></noscript>
   <i class="octo-probe" data-octo-probe></i>
 </div>
@@ -41,9 +35,7 @@ const [hx, hy, hr] = OCTO.hub;
   /* Dunkel: Lime-Linien. Hell und Bauhaus: Linien in Textfarbe. Im Kreis immer dunkel. */
   :root:not([data-theme]) .octo-stage, [data-theme='dark'] .octo-stage { --octo-line: var(--color-lime); }
   @media (min-width: 768px) { .octo-stage { display: block; } }
-  .octo-armed .octo-stage { position: fixed; }
-  .octo-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .octo-sil { opacity: 0; }
+  .octo-layer { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 50%; }
   .octo-disk { position: absolute; inset: 22.19%; border-radius: 50%; background: var(--color-lime); }
   .octo-armed .octo-disk { transform: scale(0); }
   .octo-probe { position: absolute; width: 0; height: 0; overflow: hidden; color: var(--octo-line); background: var(--color-on-lime); }
@@ -60,14 +52,6 @@ const [hx, hy, hr] = OCTO.hub;
   .octo-static-disk { inset: 22.19%; border-radius: 50%; overflow: hidden; }
   .octo-static-disk > span { inset: -39.9%; background: var(--color-on-lime); }
 
-  /* Hero wird für die Scroll-Strecke angeheftet */
-  .octo-armed [data-hero] { height: 185svh; }
-  .octo-armed [data-hero-inner] { position: sticky; top: 0; }
-  [data-hero-copy]:focus-within { opacity: 1 !important; transform: none !important; }
-
-  /* Das Nav-Logo erscheint erst, wenn der Oktopus gelandet ist */
-  .octo-armed [data-octo-mark] { opacity: 0; transition: opacity 0.3s; }
-  .octo-armed.octo-landed [data-octo-mark] { opacity: 1; }
 </style>
 
 <script>
@@ -78,19 +62,16 @@ const [hx, hy, hr] = OCTO.hub;
     const root = document.documentElement;
     const cv = stage.querySelector<HTMLCanvasElement>('[data-octo-canvas]')!;
     const disk = stage.querySelector<HTMLElement>('[data-octo-disk]')!;
-    const sil = stage.querySelector<SVGElement>('[data-octo-sil]')!;
     const probe = stage.querySelector<HTMLElement>('[data-octo-probe]')!;
     const eng = new Engraving(cv);
     const WIDE = matchMedia('(min-width: 768px)');
     const RM = matchMedia('(prefers-reduced-motion: reduce)');
     const st = { t0: performance.now(), lx: -0.55, ly: -0.6, tx: -0.55, ty: -0.6, amp: 0, frame: 0, lastQ: -1 };
     let raf = 0;
-    let base: DOMRect | null = null;
 
     const armed = () => WIDE.matches && !RM.matches;
     const paused = () => root.dataset.motion === 'paused';
     const hero = () => document.querySelector<HTMLElement>('[data-hero]');
-    const copy = () => document.querySelector<HTMLElement>('[data-hero-copy]');
 
     const colors = () => {
       const cs = getComputedStyle(probe);
@@ -101,13 +82,12 @@ const [hx, hy, hr] = OCTO.hub;
       if (!stage.offsetWidth) return;
       eng.resize(stage.offsetWidth * Math.min(devicePixelRatio || 1, 2));
       colors();
-      base = null;
     };
+    /** Scroll-Fortschritt 0..1 über die Höhe des Heros */
     const scrollQ = () => {
       const h = hero();
-      if (!h) return 0;
-      const span = h.offsetHeight - innerHeight;
-      return span > 0 ? Math.min(1, Math.max(0, -h.getBoundingClientRect().top / span)) : 0;
+      if (!h || !h.offsetHeight) return 0;
+      return Math.min(1, Math.max(0, -h.getBoundingClientRect().top / h.offsetHeight));
     };
 
     const frame = (now: number) => {
@@ -120,56 +100,34 @@ const [hx, hy, hr] = OCTO.hub;
       const target = on && !paused() ? 10 * sstep(1.6, 2.6, t) : 0;
       st.amp += (target - st.amp) * 0.05;
       if (!on) st.amp = 0;
-      const wake = ease(t / 1.8);
-      const q1 = ease(q / 0.55);
-      const q2 = sstep(0.55, 0.68, q);
-      const qf = sstep(0.6, 0.74, q);
-      const qs = sstep(0.64, 0.76, q);
-      const q3 = sstep(0.7, 1, q);
+
+      // In die Tiefe: der Oktopus dreht sich spiralförmig nach hinten, die Arme ziehen sich entlang ihrer Spirale
+      // in die Mitte zurück und rollen sich dabei ein. Der Kreis bleibt fast stehen, am Ende blendet alles aus.
+      const k = sstep(0.02, 0.42, q);
+      const sc = 1 - 0.22 * k;
+      const sd = 1 - 0.1 * k;
+      const out = sstep(0.34, 0.5, q);
+      const diskIn = ease(t / 0.9);
+
       const P: OctoParams = {
         grow: Math.min(1, t / 1.5),
-        tot: 220 + 180 * wake + 80 * q1 * (1 - q2),
-        amp: st.amp,
+        len: 1 - k,
+        tot: 220 + 180 * ease(t / 1.8) + 140 * k,
+        amp: st.amp * (1 - k),
         wave: (t * Math.PI * 2) / 8,
-        rot: (q1 * Math.PI) / 4,
+        // 135° gegen den Uhrzeigersinn, die Arme ziehen dabei nach
+        rot: -k * 0.75 * Math.PI,
         hub: ease(t / 0.6),
         lx: st.lx,
         ly: st.ly,
-        disk: ease(t / 0.9) * (1 + 0.798 * q2),
+        // Kreis im Maßstab des Canvas, damit die Linien im Kreis dunkel bleiben
+        disk: (diskIn * sd) / sc,
       };
-
-      // Wenn der Kreis wächst, rückt er ganz ins Bild. Dann Flug vom Hero-Platz auf Position und Größe des Nav-Logos.
-      let tf = '';
-      if (q2 > 0) {
-        if (!base) {
-          stage.style.transform = '';
-          base = stage.getBoundingClientRect();
-        }
-        const ov = Math.max(0, base.right - root.clientWidth + 16);
-        let dx = -ov * q2 * (1 - q3);
-        let dy = 0;
-        let sc = 1;
-        const m = q3 > 0 ? document.querySelector('[data-octo-mark]')?.getBoundingClientRect() : undefined;
-        if (m && m.width && base.width) {
-          sc = 1 + (m.width / base.width - 1) * q3;
-          dx += (m.left + m.width / 2 - (base.left + base.width / 2)) * q3;
-          dy = (m.top + m.height / 2 - (base.top + base.height / 2)) * q3;
-        }
-        tf = `translate(${dx}px, ${dy}px) scale(${sc})`;
-      }
-      stage.style.transform = tf;
-      stage.style.opacity = q > 0.995 ? '0' : '';
-      stage.style.zIndex = q > 0.45 ? '50' : '';
-      disk.style.transform = `scale(${P.disk})`;
-      cv.style.opacity = qf ? String(1 - qf) : '';
-      sil.style.opacity = qs ? String(qs) : '';
-      root.classList.toggle('octo-landed', q >= 0.99);
-      const c = copy();
-      if (c) {
-        const k = sstep(0.1, 0.45, q);
-        c.style.opacity = k ? String(1 - k) : '';
-        c.style.transform = k ? `translateY(${-60 * k}px)` : '';
-      }
+      cv.style.transform = k ? `scale(${sc.toFixed(4)})` : '';
+      cv.style.opacity = k ? String(1 - 0.3 * k) : '';
+      disk.style.transform = `scale(${(diskIn * sd).toFixed(4)})`;
+      stage.style.opacity = out ? String(1 - out) : '';
+      const gone = out > 0.995;
 
       const settling = Math.abs(st.tx - st.lx) + Math.abs(st.ty - st.ly) > 0.002 || Math.abs(target - st.amp) > 0.01;
       const scrolled = q !== st.lastQ;
@@ -177,8 +135,8 @@ const [hx, hy, hr] = OCTO.hub;
       // In Ruhe (nur Atmen) reichen 30 Bilder pro Sekunde
       const idle = t > 2.7 && !scrolled && !settling;
       st.frame++;
-      if (stage.offsetWidth && qf < 0.99 && (!idle || st.frame % 2 === 0)) eng.draw(P);
-      if (on && q < 0.995 && (t < 2.7 || st.amp > 0.01 || settling || scrolled)) raf = requestAnimationFrame(frame);
+      if (stage.offsetWidth && !gone && (!idle || st.frame % 2 === 0)) eng.draw(P);
+      if (on && !gone && (t < 2.7 || st.amp > 0.01 || settling || scrolled)) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -186,7 +144,6 @@ const [hx, hy, hr] = OCTO.hub;
 
     const onMode = () => {
       root.classList.toggle('octo-armed', armed());
-      if (!armed()) root.classList.remove('octo-landed');
       st.t0 = performance.now() - 3000;
       size();
       kick();
