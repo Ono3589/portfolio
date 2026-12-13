@@ -75,11 +75,13 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
     <footer class="border-t border-line">
       <div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-mute md:flex-row md:items-center md:justify-between">
         <p>© {new Date().getFullYear()} {profile.name}. {profile.availability}.</p>
-        <p class="flex gap-5">
+        <p class="flex flex-wrap gap-x-5 gap-y-2">
           {profile.links.linkedin && <a class="hover:text-paper" href={profile.links.linkedin}>LinkedIn</a>}
           {profile.links.github && <a class="hover:text-paper" href={profile.links.github}>GitHub</a>}
           <a class="hover:text-paper" href="/profile.json">profile.json</a>
           <a class="hover:text-paper" href="/llms-full.txt">llms-full.txt</a>
+          <a class="hover:text-paper" href="/impressum/">Impressum</a>
+          <a class="hover:text-paper" href="/datenschutz/">Datenschutz</a>
         </p>
       </div>
     </footer>

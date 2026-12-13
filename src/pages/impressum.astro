@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import legal from '../data/legal.json';
+---
+<Base title="Impressum" description={`Impressum von ${legal.name}`}>
+  <article class="legal mx-auto max-w-3xl px-6 pb-24 pt-36">
+    <h1 class="font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Impressum</h1>
+
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>{legal.name}<br />{legal.street}<br />{legal.city}<br />Deutschland</p>
+
+    <h2>Kontakt</h2>
+    <p>
+      E-Mail: <a href={`mailto:${legal.email}`}>{legal.email}</a>
+      {legal.phone && <><br />Telefon: {legal.phone}</>}
+    </p>
+
+    <h2>Verantwortlich für den Inhalt</h2>
+    <p>{legal.name}, Anschrift wie oben.</p>
+
+    <h2>Haftung für Inhalte</h2>
+    <p>
+      Ich erstelle die Inhalte dieser Seite mit Sorgfalt, übernehme aber keine Gewähr für ihre Richtigkeit, Vollständigkeit und Aktualität.
+      Als Diensteanbieter bin ich nach den allgemeinen Gesetzen für eigene Inhalte verantwortlich. Für fremde Informationen, die ich nur übermittle oder speichere,
+      bin ich nach §§ 7 bis 10 DDG nicht verpflichtet, sie zu überwachen. Sobald ich von einer Rechtsverletzung erfahre, entferne ich den betroffenen Inhalt.
+    </p>
+
+    <h2>Haftung für Links</h2>
+    <p>
+      Diese Seite verlinkt auf Websites Dritter. Auf deren Inhalte habe ich keinen Einfluss, dafür ist der jeweilige Anbieter verantwortlich.
+      Beim Verlinken waren keine Rechtsverstöße erkennbar. Wird mir eine Rechtsverletzung bekannt, entferne ich den Link.
+    </p>
+
+    <h2>Urheberrecht</h2>
+    <p>
+      Texte, Bilder und Gestaltung dieser Seite unterliegen dem deutschen Urheberrecht. Projektbilder liegen teilweise bei den jeweiligen Unternehmen,
+      die Porträtfotos bei der Fotografin oder dem Fotografen. Jede Verwertung außerhalb der Grenzen des Urheberrechts braucht die schriftliche Zustimmung der Rechteinhaber.
+    </p>
+  </article>
+</Base>

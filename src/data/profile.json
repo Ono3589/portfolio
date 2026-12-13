@@ -63,6 +63,46 @@
       ]
     }
   ],
+  "leadership": [
+    {
+      "title": "Ich führe",
+      "text": "indem ich dem Team diene, nicht indem ich es kontrolliere. Ich vertraue Menschen, dass sie ohne Mikromanagement ihre beste Arbeit machen, und schaffe Raum für Eigenständigkeit und Wachstum."
+    },
+    {
+      "title": "Ich glaube",
+      "text": "an evidenzbasiertes Design. In digitalen Produkten ist nichts endgültig. Design entwickelt sich mit echten Daten und den Bedürfnissen der Nutzer weiter."
+    },
+    {
+      "title": "Mein Stil",
+      "text": "ist eine Balance aus Struktur und Improvisation: klare Richtung mit dem Spielraum, sich anzupassen. Das Ziel ist, das Beste in jedem Menschen hervorzubringen und gute Arbeit möglich zu machen."
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Onofrio is truly one of a kind. As the UX Lead at Instagrid, he drives positive impact at both the project and team levels. His deep understanding of tools and their efficient use makes him a multiplier of what’s possible. Onofrio always asks the right questions and ensures tasks and projects are done right from the start. He has a remarkable ability to [steer] the full project journey, knowing exactly when to delegate and when to tackle tasks directly. Onofrio’s skill in juggling multiple topics simultaneously has significantly boosted our team’s performance and outcomes. More than just a colleague, he is a crucial pillar of our strong team and a key contributor to our success. I’m grateful for everything I’ve learned from him, both as a designer and as a person.",
+      "name": "Felix Fuchs",
+      "role": "Head of Design",
+      "company": "Instagrid",
+      "lang": "en",
+      "image": "/src/assets/testimonials/felix-fuchs.jpg"
+    },
+    {
+      "quote": "We were fortunate to have Ono as a mentor for one of our Product Designers here at Flip. Not only did Ono help him identify key areas for growth and improve his approach to work, but he also sparked positive changes in the team’s overall visibility and communication. [Sessions] with Ono were always engaging and inspiring, offering invaluable insights from his wealth of experience. It was truly a pleasure to learn from him!",
+      "name": "Giacomo Kenner",
+      "role": "Co-Founder, Product, UX, Partnerships",
+      "company": "Flip",
+      "lang": "en",
+      "image": "/src/assets/testimonials/giacomo-kenner.jpg"
+    },
+    {
+      "quote": "I had the pleasure of working with Ono while he led UX for the MeasureOn app. His expertise in UX/UI design, creativity, and innovative thinking greatly benefited the team and projects. I often appreciated when he would bring new processes and methodologies to the team. I learned a lot from Ono and hope that our paths will cross again!",
+      "name": "William Schwarzkopf",
+      "role": "Senior Product Manager",
+      "company": "Bosch",
+      "lang": "en",
+      "image": "/src/assets/testimonials/william-schwarzkopf.jpg"
+    }
+  ],
   "career": [
     {
       "period": "seit 2025",
@@ -100,6 +140,7 @@
       "role": ""
     }
   ],
+  "cv": "",
   "links": {
     "email": "info@difranco-ux.de",
     "linkedin": "https://www.linkedin.com/in/onofrio-di-franco-809315b9",
@@ -124,5 +165,5 @@
     }
   },
   "photoCredit": "Julian Meinhardt",
-  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen bei Bosch Power Tools, Audi und Spiegel Institut fehlen noch.\nPorträts: Fotos von Julian Meinhardt (Mai 2025), Bildrechte/Nennung mit dem Fotografen klären. Bilder nur zuschneiden und farblich per CSS-Filter anpassen, Person nie verändern."
+  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen bei Bosch Power Tools, Audi und Spiegel Institut fehlen noch.\nPorträts: Fotos von Julian Meinhardt (Mai 2025), Bildrechte/Nennung mit dem Fotografen klären. Bilder nur zuschneiden und farblich per CSS-Filter anpassen, Person nie verändern.\nEmpfehlungen und Führungsprinzipien von odifranco.de übernommen (2026-12-13). Zitate bleiben im englischen Original; Wörter in [eckigen Klammern] fehlten auf der alten Seite und sind ergänzt, bitte prüfen. CV: alte PDF nennt noch Instagrid als aktuell, daher noch nicht verlinkt; aktuelle PDF nach public/files/ legen und Feld cv setzen."
 }

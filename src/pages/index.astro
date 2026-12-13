@@ -7,10 +7,12 @@ import { Picture } from 'astro:assets';
 import PromptConsole, { type KnowledgeItem } from '../components/PromptConsole.tsx';
 import { profile } from '../data/profile';
 import { getAiCases, getCases } from '../lib/cases';
+import { getTestimonials } from '../lib/testimonials';
 
 const cases = await getCases();
 // Die Konsole antwortet nur mit Cases, die für KI freigegeben sind.
 const aiCases = await getAiCases();
+const testimonials = getTestimonials();
 
 // Wissensbasis für die Konsole, direkt aus den strukturierten Daten abgeleitet.
 const knowledge: KnowledgeItem[] = [
@@ -28,6 +30,20 @@ const knowledge: KnowledgeItem[] = [
     keywords: [c.data.client, c.data.industry, ...c.data.services, ...c.data.tools, ...c.data.role, 'projekt', 'case', 'beispiel', 'zeig'],
     href: `/cases/${c.id}/`,
   })),
+  {
+    id: 'fuehrung',
+    title: 'Wie ich Teams führe',
+    text: profile.leadership.map((l) => `${l.title} ${l.text}`).join(' '),
+    keywords: ['führung', 'fuehrung', 'führen', 'leadership', 'team', 'teams', 'lead', 'leiten', 'management', 'stil', 'mentor'],
+    href: '#fuehrung',
+  },
+  {
+    id: 'stimmen',
+    title: 'Was andere sagen',
+    text: `Empfehlungen von ${profile.testimonials.map((t) => `${t.name} (${t.role}, ${t.company})`).join(', ')}.`,
+    keywords: ['empfehlung', 'empfehlungen', 'referenz', 'referenzen', 'stimmen', 'testimonial', 'kollegen', 'feedback', 'sagen'],
+    href: '#stimmen',
+  },
   {
     id: 'kontakt',
     title: 'Kontakt',
@@ -72,10 +88,23 @@ const knowledge: KnowledgeItem[] = [
     </div>
   </section>
 
+  <section id="fuehrung" class="mx-auto max-w-7xl px-6 pb-28" aria-labelledby="fuehrung-titel">
+    <h2 id="fuehrung-titel" class="reveal font-display text-3xl font-semibold tracking-tight md:text-4xl">Wie ich Teams führe</h2>
+    <dl class="mt-10 grid gap-10 border-t border-line pt-10 md:grid-cols-3 md:gap-12">
+      {profile.leadership.map((l) => (
+        <div class="reveal">
+          <dt class="font-display text-2xl font-semibold">{l.title}</dt>
+          <dd class="mt-3 max-w-prose text-paper/75">{l.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
   <section id="werdegang" class="mx-auto max-w-7xl px-6 pb-28" aria-labelledby="werdegang-titel">
     <h2 id="werdegang-titel" class="reveal font-display text-3xl font-semibold tracking-tight md:text-4xl">Werdegang</h2>
     <div class="mt-10 grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
     <Portrait slot="career" ratio="2 / 3" sizes="(min-width: 1280px) 380px, (min-width: 768px) 30vw, 100vw" class="reveal self-start max-md:max-w-sm md:sticky md:top-28" />
+    <div>
     <ol class="border-t border-line">
       {profile.career.map((c) => (
         <li class="reveal grid gap-1 border-b border-line py-5 sm:grid-cols-[10rem_1fr_1fr] sm:gap-6">
@@ -85,6 +114,10 @@ const knowledge: KnowledgeItem[] = [
         </li>
       ))}
     </ol>
+    {profile.cv && (
+      <a href={profile.cv} download class="reveal mt-10 inline-block rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-paper">Lebenslauf herunterladen (PDF)</a>
+    )}
+    </div>
     </div>
   </section>
 
@@ -115,6 +148,28 @@ const knowledge: KnowledgeItem[] = [
       ))}
     </div>
   </section>
+
+  {testimonials.length > 0 && (
+    <section id="stimmen" class="mx-auto max-w-7xl px-6 py-28" aria-labelledby="stimmen-titel">
+      <h2 id="stimmen-titel" class="reveal font-display text-4xl font-semibold tracking-tight md:text-6xl">Was andere sagen</h2>
+      <div class="mt-14 grid gap-6 lg:grid-cols-3">
+        {testimonials.map((t) => (
+          <figure class="reveal flex flex-col rounded-2xl border border-line bg-ink-2 p-8">
+            <blockquote lang={t.lang} class="flex-1 text-paper/80">
+              <p>“{t.quote}”</p>
+            </blockquote>
+            <figcaption class="mt-8 flex items-center gap-4 border-t border-line pt-6">
+              {t.src && <Picture src={t.src} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="48px" class="h-12 w-12 shrink-0 rounded-full object-cover" />}
+              <span>
+                <span class="block font-display text-lg font-semibold">{t.name}</span>
+                <span class="block text-sm text-mute">{t.role}, {t.company}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section id="frag" class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-28 md:grid-cols-[1fr_1.3fr] md:items-center">
     <div>

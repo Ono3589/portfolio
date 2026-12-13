@@ -37,7 +37,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'Portfolio Onofrio' },
-    navigation: { Inhalte: ['profile', 'cases'] },
+    navigation: { Inhalte: ['profile', 'cases'], Rechtliches: ['legal'] },
   },
   singletons: {
     profile: singleton({
@@ -77,6 +77,35 @@ export default config({
           }),
           { label: 'Drei Säulen', itemLabel: (p) => p.fields.title.value },
         ),
+        leadership: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Satzanfang', description: 'z. B. "Ich führe"' }),
+            text: fields.text({ label: 'Fortsetzung', multiline: true }),
+          }),
+          { label: 'Wie ich Teams führe', itemLabel: (p) => p.fields.title.value },
+        ),
+        testimonials: fields.array(
+          fields.object({
+            quote: fields.text({ label: 'Zitat', multiline: true, description: 'Wortlaut nicht verändern. Ergänzte Wörter in [eckige Klammern].' }),
+            name: fields.text({ label: 'Name' }),
+            role: fields.text({ label: 'Rolle' }),
+            company: fields.text({ label: 'Firma' }),
+            lang: fields.select({
+              label: 'Sprache des Zitats',
+              options: [
+                { label: 'Deutsch', value: 'de' },
+                { label: 'Englisch', value: 'en' },
+              ],
+              defaultValue: 'de',
+            }),
+            image: fields.image({
+              label: 'Foto (optional)',
+              directory: 'src/assets/testimonials',
+              publicPath: '/src/assets/testimonials/',
+            }),
+          }),
+          { label: 'Empfehlungen', itemLabel: (p) => `${p.fields.name.value} · ${p.fields.company.value}` },
+        ),
         career: fields.array(
           fields.object({
             period: fields.text({ label: 'Zeitraum', description: 'z. B. "2017 – 2020" oder "seit 2025"' }),
@@ -85,6 +114,12 @@ export default config({
           }),
           { label: 'Werdegang', itemLabel: (p) => `${p.fields.period.value} · ${p.fields.company.value}` },
         ),
+        cv: fields.file({
+          label: 'Lebenslauf (PDF)',
+          description: 'Leer lassen, dann erscheint kein Download-Knopf',
+          directory: 'public/files',
+          publicPath: '/files/',
+        }),
         links: fields.object(
           {
             email: fields.text({ label: 'E-Mail' }),
@@ -107,6 +142,20 @@ export default config({
         photoCredit: fields.text({ label: 'Fotos von', description: 'Name der Fotografin oder des Fotografen, steht unten auf der Seite' }),
         availability: fields.text({ label: 'Verfügbarkeit', description: 'z. B. "Offen für neue Rollen und Gespräche"' }),
         internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
+      },
+    }),
+    legal: singleton({
+      label: 'Impressum und Datenschutz',
+      path: 'src/data/legal',
+      format: { data: 'json' },
+      schema: {
+        name: fields.text({ label: 'Name' }),
+        street: fields.text({ label: 'Straße und Hausnummer' }),
+        city: fields.text({ label: 'PLZ und Ort' }),
+        email: fields.text({ label: 'E-Mail' }),
+        phone: fields.text({ label: 'Telefon (optional)' }),
+        hosting: fields.text({ label: 'Hosting-Anbieter', description: 'Steht in der Datenschutzerklärung' }),
+        updated: fields.text({ label: 'Stand der Datenschutzerklärung', description: 'z. B. "Dezember 2026"' }),
       },
     }),
   },
