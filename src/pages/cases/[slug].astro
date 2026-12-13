@@ -2,15 +2,16 @@
 import { render } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import OctoSignet from '../../components/OctoSignet.astro';
 import { getCases } from '../../lib/cases';
 import { caseLd } from '../../lib/structured-data';
 
 export async function getStaticPaths() {
   const cases = await getCases();
-  return cases.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return cases.map((entry, arm) => ({ params: { slug: entry.id }, props: { entry, arm } }));
 }
 
-const { entry } = Astro.props;
+const { entry, arm } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -19,7 +20,8 @@ const site = Astro.site ?? new URL(Astro.url.origin);
   <link slot="head" rel="alternate" type="text/markdown" href={`/cases/${entry.id}.md`} />
   <article class="mx-auto max-w-4xl px-6 pb-24 pt-36">
     <a href="/#arbeit" class="text-sm text-mute hover:text-paper">← Alle Cases</a>
-    <h1 class="mt-10 font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{d.title}</h1>
+    <OctoSignet arm={arm} class="mt-10 w-28 md:w-32" />
+    <h1 class="mt-6 font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{d.title}</h1>
     <p class="mt-6 text-xl text-paper/75">{d.summary}</p>
     <p class="mt-4 text-sm text-mute">{[d.client, d.industry, d.period || d.year].filter(Boolean).join(" · ")}</p>
     {d.liveUrl && (

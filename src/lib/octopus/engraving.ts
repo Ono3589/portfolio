@@ -28,6 +28,8 @@ export interface OctoParams {
    * entlang seiner Spirale kürzer, die Spitze bleibt spitz, die Basis behält fast ihre Dicke.
    */
   len?: number;
+  /** Nur diese Arme zeichnen (0..7, im Uhrzeigersinn ab 22,5°). Ohne Angabe alle acht. */
+  arms?: number[];
 }
 
 const S = 0.10685092371431336;
@@ -79,6 +81,9 @@ export class Engraving {
   private ctx: CanvasRenderingContext2D;
   private K = 1;
   private W = 0;
+  private Hh = 0;
+  /** Ausschnitt des Felds [x, y, Größe], der den Canvas füllt. Standard: ganzes Feld. */
+  private V: [number, number, number] = [0, 0, 100];
   private X = new Float32Array(N + 1);
   private Y = new Float32Array(N + 1);
   private NX = new Float32Array(N + 1);
@@ -96,11 +101,19 @@ export class Engraving {
     this.ctx = ctx;
   }
 
-  /** Größe in Gerätepixeln setzen (quadratisch). */
-  resize(px: number) {
+  /** Größe in Gerätepixeln setzen (ohne Höhe quadratisch). */
+  resize(px: number, py = px) {
     this.W = Math.max(1, Math.round(px));
-    this.canvas.width = this.canvas.height = this.W;
-    this.K = this.W / 100;
+    this.Hh = Math.max(1, Math.round(py));
+    this.canvas.width = this.W;
+    this.canvas.height = this.Hh;
+    this.K = this.W / this.V[2];
+  }
+
+  /** Nur einen Ausschnitt des Felds zeigen, z. B. einen einzelnen Arm als Signet. width = Breite im Feld. */
+  view(x: number, y: number, width: number) {
+    this.V = [x, y, width];
+    this.K = this.W / width;
   }
 
   private arm(phi: number, tot: number, len: number) {
@@ -129,6 +142,21 @@ export class Engraving {
     }
   }
 
+  /** Umriss eines Arms im Feld [minX, minY, maxX, maxY], inklusive Dicke. Für Ausschnitte wie das Case-Signet. */
+  bounds(P: OctoParams, a: number): [number, number, number, number] {
+    const len = Math.max(0, Math.min(1, P.len ?? 1));
+    this.arm(((22.5 + 45 * a) * Math.PI) / 180 + P.rot, P.tot, len);
+    const b: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let i = 0; i <= N; i++) {
+      const h = prof(i / N) * 0.8 * (0.4 + 0.6 * len);
+      b[0] = Math.min(b[0], this.X[i] - h);
+      b[1] = Math.min(b[1], this.Y[i] - h);
+      b[2] = Math.max(b[2], this.X[i] + h);
+      b[3] = Math.max(b[3], this.Y[i] + h);
+    }
+    return b;
+  }
+
   private ribbon(n: number) {
     const { ctx, cx, cy, NX, NY, hw } = this;
     ctx.moveTo(cx[0] + NX[0] * hw[0], cy[0] + NY[0] * hw[0]);
@@ -152,12 +180,13 @@ export class Engraving {
     const LY = L[1] / l2;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.W, this.W);
-    ctx.setTransform(this.K, 0, 0, this.K, 0, 0);
+    ctx.clearRect(0, 0, this.W, this.Hh);
+    ctx.setTransform(this.K, 0, 0, this.K, -this.V[0] * this.K, -this.V[1] * this.K);
     ctx.fillStyle = this.line;
     ctx.strokeStyle = this.line;
 
     for (let a = 0; a < 8; a++) {
+      if (P.arms && !P.arms.includes(a)) continue;
       const phi = ((22.5 + 45 * a) * Math.PI) / 180 + P.rot;
       const g = Math.min(1, Math.max(0, P.grow - a * 0.03));
       if (g <= 0.002) continue;
