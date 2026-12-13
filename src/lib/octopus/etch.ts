@@ -2,7 +2,7 @@
  * Weitere Kupferstich-Elemente in derselben Technik wie der Oktopus (engraving.ts):
  * parallele Linien, deren Breite dem Licht folgt (Lambert, Exponent 1.4), Licht von links oben.
  * Alle Funktionen zeichnen in Gerätepixeln auf einen 2D-Kontext. Farbe kommt von außen (Token über CSS).
- * Kugel, Würfel, Kegel: Säulen auf der Startseite (EtchSolid). Wellen, Guilloche, Blase: Entwurf auf /entwurf/kupferstich/.
+ * Kugel, Würfel, Kegel für die drei Säulen auf der Startseite (EtchSolid.astro).
  */
 
 export type Ctx = CanvasRenderingContext2D;
@@ -49,49 +49,6 @@ export function sphere(c: Ctx, x: number, y: number, R: number, rings = 11, colo
     c.closePath();
   }
   c.fill('nonzero');
-}
-
-/** Zylinder, stehend: Mantel aus senkrechten Linien im gleichen Winkelabstand, Deckel als Ellipsenringe */
-export function cylinder(c: Ctx, x: number, y: number, r: number, h: number, color: string) {
-  const e = 0.32; // Neigung der Deckel-Ellipse
-  const n = 22;
-  c.fillStyle = color;
-  c.strokeStyle = color;
-  c.lineWidth = Math.max(1, r * 0.015);
-  const top = y - h / 2;
-  const bot = y + h / 2;
-  // Mantel
-  c.beginPath();
-  for (let k = 0; k < n; k++) {
-    const t = -Math.PI / 2 + ((k + 0.5) / n) * Math.PI;
-    const sx = Math.sin(t);
-    const cx = x + r * sx;
-    const sp = (r * Math.PI) / n * Math.cos(t);
-    const w = Math.max(0.35, ink(lam(sx, 0, Math.cos(t)), sp + 2));
-    const yt = top + r * e * Math.cos(t);
-    const yb = bot + r * e * Math.cos(t);
-    c.rect(cx - w, yt, 2 * w, yb - yt);
-  }
-  c.fill();
-  // Kontur und Deckel
-  c.beginPath();
-  c.ellipse(x, top, r, r * e, 0, 0, Math.PI * 2);
-  c.moveTo(x - r, top);
-  c.lineTo(x - r, bot);
-  c.moveTo(x + r, top);
-  c.lineTo(x + r, bot);
-  c.moveTo(x + r, bot);
-  c.ellipse(x, bot, r, r * e, 0, 0, Math.PI);
-  c.stroke();
-  // Deckel: wenige feine Ringe, er liegt im Licht
-  c.lineWidth = Math.max(0.6, r * 0.008);
-  c.beginPath();
-  for (let k = 1; k <= 4; k++) {
-    const rr = (r * k) / 5;
-    c.moveTo(x + rr, top);
-    c.ellipse(x, top, rr, rr * e, 0, 0, Math.PI * 2);
-  }
-  c.stroke();
 }
 
 /** Kegel: Linien von der Spitze zur Grundfläche, Breite nach Licht, zur Spitze hin dünner */
@@ -182,88 +139,5 @@ export function cube(c: Ctx, x: number, y: number, s: number, color: string) {
   c.lineTo(...P.r);
   c.moveTo(...P.c);
   c.lineTo(...P.b);
-  c.stroke();
-}
-
-/** Wasser: waagrechte Linien über einer Wellenfläche, Breite nach Neigung zum Licht. t = Zeit für leichtes Wogen. */
-export function waves(c: Ctx, w: number, h: number, opts: { lines?: number; amp?: number; t?: number; fade?: 'down' | 'up' | 'none'; color?: string } = {}) {
-  const { lines = 26, amp = 0.35, t = 0, fade = 'none', color = 'currentColor' } = opts;
-  const sp = h / lines;
-  const A = sp * amp * 3;
-  const H = (x: number, y: number) =>
-    A * (Math.sin(x * 0.012 + y * 0.004 + t * 0.6) * 0.6 + Math.sin(x * 0.027 - y * 0.011 - t * 0.9) * 0.3 + Math.sin(x * 0.055 + y * 0.02 + t * 1.3) * 0.12);
-  c.fillStyle = color;
-  c.beginPath();
-  const step = 4;
-  for (let i = 0; i < lines; i++) {
-    const y0 = (i + 0.5) * sp;
-    const f = fade === 'down' ? 1 - i / lines : fade === 'up' ? (i + 1) / lines : 1;
-    const top: number[] = [];
-    const bot: number[] = [];
-    for (let x = -step; x <= w + step; x += step) {
-      const hy = H(x, y0);
-      const dx = (H(x + 1, y0) - H(x - 1, y0)) / 2;
-      const dy = (H(x, y0 + 1) - H(x, y0 - 1)) / 2;
-      const n = Math.hypot(dx, dy, 1);
-      const I = lam(-dx / n, -dy / n, 1 / n) * 0.9 + 0.1;
-      const ww = Math.max(0.3, ink(1 - (1 - I) * 1.6, sp, 0.55) * (0.35 + 0.65 * f));
-      top.push(x, y0 + hy - ww);
-      bot.push(x, y0 + hy + ww);
-    }
-    c.moveTo(top[0], top[1]);
-    for (let k = 2; k < top.length; k += 2) c.lineTo(top[k], top[k + 1]);
-    for (let k = bot.length - 2; k >= 0; k -= 2) c.lineTo(bot[k], bot[k + 1]);
-    c.closePath();
-  }
-  c.fill();
-}
-
-/** Guilloche-Rosette wie auf Banknoten und Siegeln: verschlungene Epitrochoiden, feine konstante Linie */
-export function guilloche(c: Ctx, x: number, y: number, R: number, color: string, lw = 0.8) {
-  c.strokeStyle = color;
-  c.lineWidth = lw;
-  const bands: [number, number, number, number][] = [
-    // [Grundradius, Amplitude, Wellen, Anzahl Kurven]
-    [0.84, 0.07, 20, 7],
-    [0.66, 0.05, 14, 6],
-  ];
-  for (const [r0, a, waves, n] of bands) {
-    for (let j = 0; j < n; j++) {
-      const ph = (j / n) * ((Math.PI * 2) / waves);
-      c.beginPath();
-      for (let s = 0; s <= 720; s++) {
-        const th = (s / 720) * Math.PI * 2;
-        const rr = R * (r0 + a * Math.sin(waves * th + ph * waves));
-        const px = x + rr * Math.cos(th);
-        const py = y + rr * Math.sin(th);
-        if (s === 0) c.moveTo(px, py);
-        else c.lineTo(px, py);
-      }
-      c.stroke();
-    }
-  }
-  c.lineWidth = lw * 1.6;
-  c.beginPath();
-  c.arc(x, y, R, 0, Math.PI * 2);
-  c.moveTo(x + R * 0.97, y);
-  c.arc(x, y, R * 0.97, 0, Math.PI * 2);
-  c.stroke();
-}
-
-/** Luftblase: dünner Ring, Spiegellicht ausgespart, Schattenmond unten rechts */
-export function bubble(c: Ctx, x: number, y: number, r: number, color: string) {
-  c.fillStyle = color;
-  c.strokeStyle = color;
-  c.lineWidth = Math.max(1, r * 0.11);
-  c.beginPath();
-  c.arc(x, y, r, -Math.PI * 0.95, Math.PI * 0.55);
-  c.stroke();
-  c.beginPath();
-  c.arc(x, y, r * 0.98, -0.1, Math.PI * 0.7);
-  c.arc(x + r * 0.12, y + r * 0.1, r * 0.8, Math.PI * 0.7, -0.1, true);
-  c.fill();
-  c.lineWidth = Math.max(0.6, r * 0.07);
-  c.beginPath();
-  c.arc(x, y, r * 0.62, -Math.PI * 0.85, -Math.PI * 0.6);
   c.stroke();
 }
