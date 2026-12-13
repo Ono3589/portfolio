@@ -11,7 +11,7 @@ import { z } from 'astro/zod';
  */
 const cases = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/cases' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     summary: z.string().max(240),
     client: z.string(),
@@ -40,6 +40,15 @@ const cases = defineCollection({
     outcomes: z
       .array(z.object({ metric: z.string(), value: z.string(), context: z.string().optional() }))
       .default([]),
+    /** Titelbild: auf der Case-Karte und oben auf der Case-Seite. Bilder nur zuschneiden, nie inhaltlich verändern. */
+    cover: z
+      .object({ image: image().nullish(), alt: z.string().nullish() })
+      .nullish()
+      // Im CMS existiert das Objekt immer. Ohne Bild gilt: kein Titelbild.
+      .transform((c) => (c?.image ? { image: c.image, alt: c.alt ?? '' } : undefined))
+      .refine((c) => !c || c.alt.length >= 10, 'Titelbild braucht einen Alt-Text (mind. 10 Zeichen)'),
+    /** Bildstrecke unter dem Vorgehen. */
+    gallery: z.array(z.object({ image: image(), alt: z.string().min(10), caption: z.string().nullish() })).default([]),
     featured: z.boolean().default(false),
     related: z.array(reference('cases')).default([]),
     /** Nur für die Pflege. Wird nie ausgegeben. */

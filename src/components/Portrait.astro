@@ -1,0 +1,33 @@
+---
+import { Picture } from 'astro:assets';
+import { getPortrait, type PortraitSlot } from '../lib/portraits';
+
+interface Props {
+  slot: PortraitSlot;
+  /** CSS-Seitenverhältnis des Zuschnitts, z. B. "4 / 5" */
+  ratio: string;
+  sizes: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  /** false: eckig statt abgerundet */
+  rounded?: boolean;
+}
+
+const { slot, ratio, sizes, class: className = '', loading = 'lazy', rounded = true } = Astro.props;
+const p = getPortrait(slot);
+---
+{p && (
+  <figure class:list={['portrait overflow-hidden border border-line bg-ink-2', rounded && 'rounded-3xl', className]} style={`aspect-ratio:${ratio}`}>
+    <Picture
+      src={p.src}
+      alt={p.alt}
+      formats={['avif', 'webp']}
+      widths={[480, 720, p.src.width]}
+      sizes={sizes}
+      loading={loading}
+      decoding="async"
+      class="h-full w-full object-cover"
+      style={`object-position:${p.position}`}
+    />
+  </figure>
+)}

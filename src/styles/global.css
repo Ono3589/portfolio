@@ -90,3 +90,10 @@
 
 .prose-case h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 2.5rem 0 0.75rem; }
 .prose-case p { color: color-mix(in oklab, var(--color-paper) 80%, transparent); line-height: 1.75; margin-bottom: 1rem; }
+
+/* Porträts: nur Farbstimmung je Theme, keine Retusche. Das Foto selbst bleibt unverändert. */
+.portrait img { filter: saturate(0.82) contrast(1.04) brightness(0.96); }
+[data-theme='light'] .portrait img { filter: saturate(0.92); }
+[data-theme='bauhaus'] .portrait img { filter: grayscale(1) contrast(1.06); }
+/* Projektbilder: im Bauhaus-Theme dieselbe Schwarzweiß-Stimmung wie die Porträts, sonst unverändert. */
+[data-theme='bauhaus'] .case-img img { filter: grayscale(1) contrast(1.04); }

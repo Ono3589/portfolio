@@ -106,5 +106,23 @@
     "github": "https://github.com/Ono3589"
   },
   "availability": "Offen für neue Rollen und Gespräche",
-  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen bei Bosch Power Tools, Audi und Spiegel Institut fehlen noch."
+  "portraits": {
+    "profile": {
+      "image": "/src/assets/portraits/onofrio-betonwand.jpg",
+      "alt": "Onofrio Di Franco lacht in die Kamera, an eine Betonwand gelehnt, im dunkelroten T-Shirt.",
+      "position": "50% 50%"
+    },
+    "career": {
+      "image": "/src/assets/portraits/onofrio-treppe.jpg",
+      "alt": "Onofrio Di Franco sitzt mit Mütze auf einer Metalltreppe in einem Industriegebäude, die Hände gefaltet, und lächelt.",
+      "position": "50% 40%"
+    },
+    "contact": {
+      "image": "/src/assets/portraits/onofrio-bank.jpg",
+      "alt": "Onofrio Di Franco sitzt entspannt auf einer Holzbank vor einem Glasgeländer in einer hellen Industriehalle.",
+      "position": "40% 50%"
+    }
+  },
+  "photoCredit": "Julian Meinhardt",
+  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen bei Bosch Power Tools, Audi und Spiegel Institut fehlen noch.\nPorträts: Fotos von Julian Meinhardt (Mai 2025), Bildrechte/Nennung mit dem Fotografen klären. Bilder nur zuschneiden und farblich per CSS-Filter anpassen, Person nie verändern."
 }

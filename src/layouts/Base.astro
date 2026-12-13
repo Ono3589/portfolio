@@ -1,4 +1,5 @@
 ---
+import { portraitUrl } from '../lib/portraits';
 import '../styles/global.css';
 import { profile } from '../data/profile';
 import { personLd, websiteLd } from '../lib/structured-data';
@@ -13,7 +14,7 @@ const { title, description = profile.summary, jsonLd = [] } = Astro.props;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.roles.join(' · ')}`;
 const canonical = new URL(Astro.url.pathname, site).href;
-const ld = [personLd(site), websiteLd(site), ...jsonLd];
+const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site), ...jsonLd];
 ---
 <!doctype html>
 <html lang="de">

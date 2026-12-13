@@ -21,6 +21,13 @@ approach:
 - Prototyping des Fernbedienungskonzepts
 - Nutzertests mit den Prototypen
 - Screendesign für das optimierte Konzept
+cover:
+  image: ../../assets/cases/e-bike-remote/remote-und-display.webp
+  alt: 'Bosch E-Bike-Display mit Geschwindigkeitsanzeige, daneben die Fernbedienung für den Lenker.'
+gallery:
+- image: ../../assets/cases/e-bike-remote/prototyp.webp
+  alt: 'Prototyp der Fernbedienung, über ein Makey Makey mit einem Laptop verbunden, auf dem das Display-Konzept läuft.'
+  caption: 'Prototyp aus Makey Makey und Laptop für die Nutzertests'
 related:
 - measureon
 internalNote: |-

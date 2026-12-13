@@ -9,6 +9,30 @@ import { collection, config, fields, singleton } from '@keystatic/core';
 const list = (label: string, item = 'Eintrag') =>
   fields.array(fields.text({ label: item }), { label, itemLabel: (p) => p.value || item });
 
+// Porträt: Bild, Alt-Text (Pflicht für Barrierefreiheit) und Bildausschnitt für den Zuschnitt.
+const portrait = (label: string, description: string) =>
+  fields.object(
+    {
+      image: fields.image({
+        label: 'Foto',
+        directory: 'src/assets/portraits',
+        publicPath: '/src/assets/portraits/',
+        validation: { isRequired: true },
+      }),
+      alt: fields.text({
+        label: 'Alt-Text',
+        description: 'Beschreibt, was zu sehen ist, für Screenreader. Kurz und sachlich.',
+        validation: { length: { min: 10 } },
+      }),
+      position: fields.text({
+        label: 'Bildausschnitt',
+        description: 'Welcher Punkt beim Zuschnitt sichtbar bleibt, z. B. "50% 30%" (waagerecht, senkrecht). Gesicht im oberen Drittel: zweiter Wert kleiner.',
+        defaultValue: '50% 50%',
+      }),
+    },
+    { label, description },
+  );
+
 export default config({
   storage: { kind: 'local' },
   ui: {
@@ -69,6 +93,18 @@ export default config({
           },
           { label: 'Links' },
         ),
+        portraits: fields.object(
+          {
+            profile: portrait('Porträt beim Profil', 'Neben der Überschrift "Über zehn Jahre Design …"'),
+            career: portrait('Porträt beim Werdegang', 'Hochformat, steht neben der Liste der Stationen'),
+            contact: portrait('Porträt beim Kontakt', 'Querformat, steht neben "Lass uns etwas Neues bauen"'),
+          },
+          {
+            label: 'Porträts',
+            description: 'Fotos nur zuschneiden. Die Farbstimmung passt die Seite je Theme per Filter an, das Bild selbst bleibt unverändert.',
+          },
+        ),
+        photoCredit: fields.text({ label: 'Fotos von', description: 'Name der Fotografin oder des Fotografen, steht unten auf der Seite' }),
         availability: fields.text({ label: 'Verfügbarkeit', description: 'z. B. "Offen für neue Rollen und Gespräche"' }),
         internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
       },
@@ -143,6 +179,21 @@ export default config({
             context: fields.text({ label: 'Kontext' }),
           }),
           { label: 'Ergebnisse', itemLabel: (p) => `${p.fields.value.value} ${p.fields.metric.value}` },
+        ),
+        cover: fields.object(
+          {
+            image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/' }),
+            alt: fields.text({ label: 'Alt-Text', description: 'Was ist zu sehen? Kurz und sachlich, für Screenreader.' }),
+          },
+          { label: 'Titelbild', description: 'Erscheint auf der Case-Karte und oben auf der Case-Seite' },
+        ),
+        gallery: fields.array(
+          fields.object({
+            image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/', validation: { isRequired: true } }),
+            alt: fields.text({ label: 'Alt-Text', validation: { length: { min: 10 } } }),
+            caption: fields.text({ label: 'Bildunterschrift' }),
+          }),
+          { label: 'Bildstrecke', itemLabel: (p) => p.fields.caption.value || p.fields.alt.value || 'Bild' },
         ),
         related: fields.multiRelationship({ label: 'Verwandte Cases', collection: 'cases' }),
         internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
