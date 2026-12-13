@@ -1,0 +1,169 @@
+{
+  "name": "Onofrio Di Franco",
+  "givenName": "Onofrio",
+  "currentRole": "CX Design Lead",
+  "currentEmployer": "MANN+HUMMEL",
+  "currentSince": 2025,
+  "designerSince": 2013,
+  "aiActiveSince": 2024,
+  "location": "Deutschland",
+  "languages": [
+    "Deutsch",
+    "Englisch"
+  ],
+  "roles": [
+    "Designer",
+    "Stratege",
+    "AI Early Adopter"
+  ],
+  "heroPrefix": "Ich gestalte",
+  "heroWords": [
+    "Produkte",
+    "Design Systems",
+    "AI-Workflows"
+  ],
+  "heroSubline": "Drei Disziplinen, eine Arbeitsweise. 13 Jahre UX, aus dem Raum Stuttgart.",
+  "headline": "Über zehn Jahre Design. Strategie im Kopf. KI in der Praxis.",
+  "summary": "CX Design Lead bei MANN+HUMMEL und Designer seit 2013. Ich verbinde Gestaltung, Strategie und AI, um Produkte zu bauen, die wirken, für Audi, Bosch, Instagrid und MANN+HUMMEL.",
+  "pillars": [
+    {
+      "key": "design",
+      "title": "Designer",
+      "text": "Seit 2013 Interaction und UX Design: intuitive Produkte, Interfaces und Design Systems, von der Smartphone-App bis zum Car Infotainment.",
+      "skills": [
+        "UX/UI Design",
+        "Interaction Design",
+        "Design Systems",
+        "User Research",
+        "Prototyping"
+      ]
+    },
+    {
+      "key": "strategy",
+      "title": "Stratege",
+      "text": "Design-Thinking- und Strategie-Coach für Organisationen und Startups. Ich führe Design-Teams, indem ich ihnen diene, nicht indem ich sie kontrolliere.",
+      "skills": [
+        "Design Thinking",
+        "Produktstrategie",
+        "Design Leadership",
+        "Workshops",
+        "Startup Coaching"
+      ]
+    },
+    {
+      "key": "ai",
+      "title": "AI Early Adopter",
+      "text": "Seit zwei Jahren aktiv im Einsatz, im Job bei MANN+HUMMEL und in eigenen Projekten mit Claude und Lovable: KI als Werkzeug und Material, von generativen Workflows bis zu agentischen Prototypen.",
+      "skills": [
+        "AI-Prototyping",
+        "Claude",
+        "Lovable",
+        "Prompt & Agent Design",
+        "AI-Workflows"
+      ]
+    }
+  ],
+  "leadership": [
+    {
+      "title": "Ich führe",
+      "text": "indem ich dem Team diene, nicht indem ich es kontrolliere. Ich vertraue Menschen, dass sie ohne Mikromanagement ihre beste Arbeit machen, und schaffe Raum für Eigenständigkeit und Wachstum."
+    },
+    {
+      "title": "Ich glaube",
+      "text": "an evidenzbasiertes Design. In digitalen Produkten ist nichts endgültig. Design entwickelt sich mit echten Daten und den Bedürfnissen der Nutzer weiter."
+    },
+    {
+      "title": "Mein Stil",
+      "text": "ist eine Balance aus Struktur und Improvisation: klare Richtung mit dem Spielraum, sich anzupassen. Das Ziel ist, das Beste in jedem Menschen hervorzubringen und gute Arbeit möglich zu machen."
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Onofrio is truly one of a kind. As the UX Lead at Instagrid, he drives positive impact at both the project and team levels. His deep understanding of tools and their efficient use makes him a multiplier of what’s possible. Onofrio always asks the right questions and ensures tasks and projects are done right from the start. He has a remarkable ability to [steer] the full project journey, knowing exactly when to delegate and when to tackle tasks directly. Onofrio’s skill in juggling multiple topics simultaneously has significantly boosted our team’s performance and outcomes. More than just a colleague, he is a crucial pillar of our strong team and a key contributor to our success. I’m grateful for everything I’ve learned from him, both as a designer and as a person.",
+      "name": "Felix Fuchs",
+      "role": "Head of Design",
+      "company": "Instagrid",
+      "lang": "en",
+      "image": "/src/assets/testimonials/felix-fuchs.jpg"
+    },
+    {
+      "quote": "We were fortunate to have Ono as a mentor for one of our Product Designers here at Flip. Not only did Ono help him identify key areas for growth and improve his approach to work, but he also sparked positive changes in the team’s overall visibility and communication. [Sessions] with Ono were always engaging and inspiring, offering invaluable insights from his wealth of experience. It was truly a pleasure to learn from him!",
+      "name": "Giacomo Kenner",
+      "role": "Co-Founder, Product, UX, Partnerships",
+      "company": "Flip",
+      "lang": "en",
+      "image": "/src/assets/testimonials/giacomo-kenner.jpg"
+    },
+    {
+      "quote": "I had the pleasure of working with Ono while he led UX for the MeasureOn app. His expertise in UX/UI design, creativity, and innovative thinking greatly benefited the team and projects. I often appreciated when he would bring new processes and methodologies to the team. I learned a lot from Ono and hope that our paths will cross again!",
+      "name": "William Schwarzkopf",
+      "role": "Senior Product Manager",
+      "company": "Bosch",
+      "lang": "en",
+      "image": "/src/assets/testimonials/william-schwarzkopf.jpg"
+    }
+  ],
+  "career": [
+    {
+      "period": "seit 2025",
+      "company": "MANN+HUMMEL",
+      "role": "CX Design Lead"
+    },
+    {
+      "period": "2025",
+      "company": "Telefónica",
+      "role": "Senior UX"
+    },
+    {
+      "period": "2023 – 2025",
+      "company": "Instagrid",
+      "role": "UX Lead"
+    },
+    {
+      "period": "2020 – 2023",
+      "company": "Bosch Power Tools",
+      "role": ""
+    },
+    {
+      "period": "2017 – 2020",
+      "company": "Bosch",
+      "role": "UX Manager"
+    },
+    {
+      "period": "2015 – 2016",
+      "company": "Audi",
+      "role": "UX Designer"
+    },
+    {
+      "period": "2013 – 2015",
+      "company": "Spiegel Institut",
+      "role": "UX Designer"
+    }
+  ],
+  "cv": "",
+  "links": {
+    "email": "info@difranco-ux.de",
+    "linkedin": "https://www.linkedin.com/in/onofrio-di-franco-809315b9",
+    "github": "https://github.com/Ono3589"
+  },
+  "availability": "Offen für neue Rollen und Gespräche",
+  "portraits": {
+    "profile": {
+      "image": "/src/assets/portraits/onofrio-betonwand.jpg",
+      "alt": "Onofrio Di Franco lacht in die Kamera, an eine Betonwand gelehnt, im dunkelroten T-Shirt.",
+      "position": "50% 50%"
+    },
+    "career": {
+      "image": "/src/assets/portraits/onofrio-treppe.jpg",
+      "alt": "Onofrio Di Franco sitzt mit Mütze auf einer Metalltreppe in einem Industriegebäude, die Hände gefaltet, und lächelt.",
+      "position": "50% 40%"
+    },
+    "contact": {
+      "image": "/src/assets/portraits/onofrio-bank.jpg",
+      "alt": "Onofrio Di Franco sitzt entspannt auf einer Holzbank vor einem Glasgeländer in einer hellen Industriehalle.",
+      "position": "40% 50%"
+    }
+  },
+  "photoCredit": "Julian Meinhardt",
+  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen Audi und Spiegel Institut: UX Designer (von Onofrio bestätigt 2026-12-13); Rolle bei Bosch Power Tools fehlt noch.\nPorträts: Fotos von Julian Meinhardt (Mai 2025), Bildrechte/Nennung mit dem Fotografen klären. Bilder nur zuschneiden und farblich per CSS-Filter anpassen, Person nie verändern.\nEmpfehlungen und Führungsprinzipien von odifranco.de übernommen (2026-12-13). Zitate bleiben im englischen Original; Wörter in [eckigen Klammern] fehlten auf der alten Seite und sind ergänzt, bitte prüfen. CV: alte PDF nennt noch Instagrid als aktuell, daher noch nicht verlinkt; aktuelle PDF nach public/files/ legen und Feld cv setzen."
+}

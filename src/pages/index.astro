@@ -1,0 +1,216 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.tsx';
+import OctoStage from '../components/OctoStage.astro';
+import Portrait from '../components/Portrait.astro';
+import { Picture } from 'astro:assets';
+import PromptConsole, { type KnowledgeItem } from '../components/PromptConsole.tsx';
+import { profile } from '../data/profile';
+import { getAiCases, getCases } from '../lib/cases';
+import { getTestimonials } from '../lib/testimonials';
+
+const cases = await getCases();
+// Die Konsole antwortet nur mit Cases, die für KI freigegeben sind.
+const aiCases = await getAiCases();
+const testimonials = getTestimonials();
+
+// Wissensbasis für die Konsole, direkt aus den strukturierten Daten abgeleitet.
+const knowledge: KnowledgeItem[] = [
+  ...profile.pillars.map((p) => ({
+    id: p.key,
+    title: p.title,
+    text: `${p.text} Schwerpunkte: ${p.skills.join(', ')}.`,
+    keywords: [p.title, p.key, ...p.skills, ...(p.key === 'ai' ? ['ki', 'ai', 'kuenstliche', 'intelligenz', 'llm', 'claude', 'einsetzen'] : []), ...(p.key === 'strategy' ? ['strategie', 'stratege', 'beratung', 'workshop'] : []), ...(p.key === 'design' ? ['gestaltung', 'designer', 'marke', 'ux'] : [])],
+    href: '#profil',
+  })),
+  ...aiCases.map((c) => ({
+    id: c.id,
+    title: c.data.title,
+    text: c.data.summary,
+    keywords: [c.data.client, c.data.industry, ...c.data.services, ...c.data.tools, ...c.data.role, 'projekt', 'case', 'beispiel', 'zeig'],
+    href: `/cases/${c.id}/`,
+  })),
+  {
+    id: 'fuehrung',
+    title: 'Wie ich Teams führe',
+    text: profile.leadership.map((l) => `${l.title} ${l.text}`).join(' '),
+    keywords: ['führung', 'fuehrung', 'führen', 'leadership', 'team', 'teams', 'lead', 'leiten', 'management', 'stil', 'mentor'],
+    href: '#fuehrung',
+  },
+  {
+    id: 'stimmen',
+    title: 'Was andere sagen',
+    text: `Empfehlungen von ${profile.testimonials.map((t) => `${t.name} (${t.role}, ${t.company})`).join(', ')}.`,
+    keywords: ['empfehlung', 'empfehlungen', 'referenz', 'referenzen', 'stimmen', 'testimonial', 'kollegen', 'feedback', 'sagen'],
+    href: '#stimmen',
+  },
+  {
+    id: 'kontakt',
+    title: 'Kontakt',
+    text: `${profile.availability}. Schreib mir an ${profile.links.email || 'die Adresse unten auf der Seite'}.`,
+    keywords: ['kontakt', 'erreichen', 'mail', 'anfrage', 'buchen', 'zusammenarbeit', 'erreiche'],
+    href: '#kontakt',
+  },
+  {
+    id: 'agenten',
+    title: 'Für KI-Agenten',
+    text: 'Dieses Portfolio ist maschinenlesbar: llms.txt, profile.json, JSON-LD und jede Case Study als Markdown und JSON.',
+    keywords: ['agent', 'llms', 'maschinenlesbar', 'json', 'api', 'ready'],
+    href: '/llms.txt',
+  },
+];
+
+---
+<Base>
+  <script is:inline slot="head">
+    // Oktopus-Erwachen vorbereiten, bevor gemalt wird (nur ab md, nur mit Bewegung)
+    if (matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('octo-armed');
+  </script>
+  <OctoStage slot="stage" />
+  <Hero client:load prefix={profile.heroPrefix} roles={profile.heroWords} subline={profile.heroSubline} summary={profile.summary} availability={profile.availability} />
+
+  <section id="profil" class="mx-auto max-w-7xl px-6 py-28">
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+      <h2 class="reveal font-display text-4xl font-semibold leading-tight tracking-tight md:order-2 md:text-5xl xl:text-6xl">{profile.headline}</h2>
+      <Portrait slot="profile" ratio="3 / 2" rounded={false} sizes="(min-width: 1280px) 600px, (min-width: 768px) 46vw, 100vw" class="reveal md:order-1" />
+    </div>
+    <div class="mt-16 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
+      {profile.pillars.map((p, i) => (
+        <article class="reveal group relative bg-ink p-8 transition-colors duration-500 hover:bg-ink-2">
+          <span class={`bh-shape bh-shape-${i} hidden`} aria-hidden="true" />
+          <h3 class="font-display text-3xl font-semibold transition-colors group-hover:text-lime-fg">{p.title}</h3>
+          <p class="mt-4 text-paper/70">{p.text}</p>
+          <ul class="mt-8 flex flex-wrap gap-2">
+            {p.skills.map((s) => <li class="rounded-full border border-line px-3 py-1 text-xs text-mute">{s}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="fuehrung" class="mx-auto max-w-7xl px-6 pb-28" aria-labelledby="fuehrung-titel">
+    <h2 id="fuehrung-titel" class="reveal font-display text-3xl font-semibold tracking-tight md:text-4xl">Wie ich Teams führe</h2>
+    <dl class="mt-10 grid gap-10 border-t border-line pt-10 md:grid-cols-3 md:gap-12">
+      {profile.leadership.map((l) => (
+        <div class="reveal">
+          <dt class="font-display text-2xl font-semibold">{l.title}</dt>
+          <dd class="mt-3 max-w-prose text-paper/75">{l.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section id="werdegang" class="mx-auto max-w-7xl px-6 pb-28" aria-labelledby="werdegang-titel">
+    <h2 id="werdegang-titel" class="reveal font-display text-3xl font-semibold tracking-tight md:text-4xl">Werdegang</h2>
+    <div class="mt-10 grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
+    <Portrait slot="career" ratio="2 / 3" sizes="(min-width: 1280px) 380px, (min-width: 768px) 30vw, 100vw" class="reveal self-start max-md:max-w-sm md:sticky md:top-28" />
+    <div>
+    <ol class="border-t border-line">
+      {profile.career.map((c) => (
+        <li class="reveal grid gap-1 border-b border-line py-5 sm:grid-cols-[10rem_1fr_1fr] sm:gap-6">
+          <span class="text-sm text-mute sm:text-base">{c.period}</span>
+          <span class="font-display text-lg font-semibold">{c.company}</span>
+          <span class="text-paper/75">{c.role}</span>
+        </li>
+      ))}
+    </ol>
+    {profile.cv && (
+      <a href={profile.cv} download class="reveal mt-10 inline-block rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-paper">Lebenslauf herunterladen (PDF)</a>
+    )}
+    </div>
+    </div>
+  </section>
+
+  <section id="arbeit" class="mx-auto max-w-7xl px-6 py-28">
+    <h2 class="reveal font-display text-4xl font-semibold tracking-tight md:text-6xl">Cases</h2>
+    <div class="mt-14 grid gap-6 md:grid-cols-2">
+      {cases.map((c) => (
+        <a href={`/cases/${c.id}/`} class="bh-card reveal group relative overflow-hidden rounded-3xl border border-line bg-ink-2 p-8 transition-colors hover:border-mute">
+          {c.data.cover && (
+            <div class="case-img -mx-8 -mt-8 mb-8 aspect-[16/10] overflow-hidden border-b border-line">
+              <Picture src={c.data.cover.image} alt="" formats={['avif', 'webp']} widths={[480, 720, 960]} sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+            </div>
+          )}
+          <div class="relative flex items-center justify-between text-xs text-mute">
+            <span>{[c.data.client, c.data.period || c.data.year].filter(Boolean).join(" · ")}</span>
+            <span class="flex gap-1.5">{c.data.role.map((r) => <span class="rounded-full border border-line px-2 py-0.5">{r}</span>)}</span>
+          </div>
+          <h3 class="relative mt-16 font-display text-3xl font-semibold leading-tight">{c.data.title}</h3>
+          <p class="relative mt-4 text-paper/70">{c.data.summary}</p>
+          {c.data.outcomes[0] && (
+            <p class="relative mt-8 flex items-baseline gap-3">
+              <span class="font-display text-4xl font-semibold text-lime-fg">{c.data.outcomes[0].value}</span>
+              <span class="text-sm text-mute">{c.data.outcomes[0].metric}</span>
+            </p>
+          )}
+          <span class="relative mt-8 inline-block text-sm transition group-hover:translate-x-1">Case lesen →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section id="stimmen" class="mx-auto max-w-7xl px-6 py-28" aria-labelledby="stimmen-titel">
+      <h2 id="stimmen-titel" class="reveal font-display text-4xl font-semibold tracking-tight md:text-6xl">Was andere sagen</h2>
+      <div class="mt-14 grid gap-6 lg:grid-cols-3">
+        {testimonials.map((t) => (
+          <figure class="reveal flex flex-col rounded-2xl border border-line bg-ink-2 p-8">
+            <blockquote lang={t.lang} class="flex-1 text-paper/80">
+              <p>“{t.quote}”</p>
+            </blockquote>
+            <figcaption class="mt-8 flex items-center gap-4 border-t border-line pt-6">
+              {t.src && <Picture src={t.src} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="48px" class="h-12 w-12 shrink-0 rounded-full object-cover" />}
+              <span>
+                <span class="block font-display text-lg font-semibold">{t.name}</span>
+                <span class="block text-sm text-mute">{t.role}, {t.company}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section id="frag" class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-28 md:grid-cols-[1fr_1.3fr] md:items-center">
+    <div>
+        <h2 class="reveal font-display text-4xl font-semibold tracking-tight md:text-5xl">Frag mein Portfolio.</h2>
+      <p class="reveal mt-6 max-w-md text-paper/70">
+        Dieses Portfolio ist für Menschen und Maschinen gebaut. Stell eine Frage, oder gib deinem KI-Agenten die Datei llms.txt.
+      </p>
+      <a class="reveal mt-6 inline-block rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-paper" href="/llms.txt">llms.txt öffnen</a>
+    </div>
+    <div class="reveal"><PromptConsole client:visible knowledge={knowledge} /></div>
+  </section>
+
+  <section id="kontakt" class="border-t border-line">
+    <div class="mx-auto grid max-w-7xl gap-14 px-6 py-28 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div>
+      <h2 class="reveal font-display text-[clamp(2.5rem,7vw,6rem)] font-semibold leading-none tracking-tight">
+        Lass uns etwas<br /><span class="text-lime-fg">Neues</span> bauen.
+      </h2>
+      <p class="reveal mt-8 text-paper/70">{profile.availability}.</p>
+      {profile.links.email && (
+        <a href={`mailto:${profile.links.email}`} class="reveal mt-8 inline-block rounded-full bg-lime px-7 py-3.5 font-medium text-on-lime transition-colors hover:bg-paper hover:text-ink">
+          {profile.links.email}
+        </a>
+      )}
+      </div>
+      <div>
+        <Portrait slot="contact" ratio="3 / 2" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 42vw, 100vw" class="reveal" />
+        {profile.photoCredit && <p class="mt-3 text-sm text-mute">Fotos: {profile.photoCredit}</p>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { animate, inView } from 'motion';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+      el.style.opacity = '0';
+      inView(el, () => {
+        animate(el, { opacity: [0, 1], y: [32, 0] }, { duration: 0.9, ease: [0.22, 1, 0.36, 1] });
+      }, { amount: 0.2 });
+    });
+  }
+</script>
