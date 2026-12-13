@@ -5,7 +5,10 @@ import legal from '../data/legal.json';
 <Base title="Datenschutz" description={`Datenschutzerklärung von ${legal.name}`}>
   <article class="legal mx-auto max-w-3xl px-6 pb-24 pt-36">
     <h1 class="font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Datenschutz</h1>
-    <p class="mt-6 text-paper/75">Kurz gesagt: Diese Seite setzt keine Cookies, nutzt kein Tracking und lädt keine Schriften oder Skripte von fremden Servern.</p>
+    <p class="mt-6 text-paper/75">
+      Kurz gesagt: Diese Seite setzt keine Cookies und lädt keine Schriften von fremden Servern.
+      {legal.analytics ? 'Für eine einfache Besucherstatistik nutze ich Cloudflare Web Analytics, ohne Cookies und ohne Profile.' : 'Sie nutzt kein Tracking.'}
+    </p>
 
     <h2>Verantwortlicher</h2>
     <p>{legal.name}<br />{legal.street}<br />{legal.city}<br />E-Mail: <a href={`mailto:${legal.email}`}>{legal.email}</a></p>
@@ -17,6 +20,19 @@ import legal from '../data/legal.json';
       Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung. Bei einer Übermittlung in die USA
       stützt sich der Anbieter auf das EU-U.S. Data Privacy Framework.
     </p>
+
+    {legal.analytics && (
+      <>
+        <h2>Besucherstatistik mit Cloudflare Web Analytics</h2>
+        <p>
+          Um zu verstehen, welche Inhalte gelesen werden und woher Besuche kommen, nutze ich Cloudflare Web Analytics des oben genannten Anbieters.
+          Dabei lädt ein kleines Skript von Cloudflare und erfasst die aufgerufene Seite, die zuvor besuchte Seite, Land, Browser, Gerätetyp und Ladezeiten.
+          Es setzt keine Cookies, speichert nichts auf deinem Gerät und erstellt keine Profile über Websites hinweg. Ich sehe nur zusammengefasste Zahlen, keine einzelnen Personen.
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse an einer Statistik über die Nutzung der Seite.
+          Wenn du das nicht möchtest, kannst du das Skript mit einem Inhaltsblocker unterbinden.
+        </p>
+      </>
+    )}
 
     <h2>Einstellungen im Browser</h2>
     <p>

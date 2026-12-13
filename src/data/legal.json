@@ -5,5 +5,6 @@
   "email": "info@difranco-ux.de",
   "phone": "",
   "hosting": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (Cloudflare Pages)",
-  "updated": "Dezember 2026"
+  "updated": "Dezember 2026",
+  "analytics": false
 }

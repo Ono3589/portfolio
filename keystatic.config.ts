@@ -156,6 +156,11 @@ export default config({
         phone: fields.text({ label: 'Telefon (optional)' }),
         hosting: fields.text({ label: 'Hosting-Anbieter', description: 'Steht in der Datenschutzerklärung' }),
         updated: fields.text({ label: 'Stand der Datenschutzerklärung', description: 'z. B. "Dezember 2026"' }),
+        analytics: fields.checkbox({
+          label: 'Cloudflare Web Analytics aktiv',
+          description: 'Erst einschalten, wenn Web Analytics im Cloudflare-Dashboard aktiviert ist. Dann erscheint der passende Absatz in der Datenschutzerklärung.',
+          defaultValue: false,
+        }),
       },
     }),
   },
