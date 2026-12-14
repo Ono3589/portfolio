@@ -4,7 +4,7 @@ status: draft
 aiVisible: true
 featured: false
 summary: Web-App für Haushaltshilfen mit Arbeitszeiterfassung, Monatsabrechnung und digitaler Unterschrift, live mit E-Mail-Erinnerungen und PDF-Export.
-client: Eigenes Produkt
+client: Eigenes Projekt, nicht kommerziell
 industry: Haushaltsnahe Dienstleistungen
 role:
 - AI
@@ -18,7 +18,7 @@ tools:
 - Claude
 aiUsage:
   level: zentral
-  description: Mit Lovable und Claude als eigenes Produkt gebaut und live gebracht.
+  description: Mit Lovable und Claude als eigenes Projekt gebaut und live gebracht.
   models:
   - Claude
 challenge: 'Needou löst ein Problem aus meinem eigenen Alltag: Arbeitszeit und Abrechnung mit einer Haushaltshilfe festhalten. Gleichzeitig wollte ich an einem echten Thema ausprobieren, wie weit ich mit AI-Modellen komme.'
