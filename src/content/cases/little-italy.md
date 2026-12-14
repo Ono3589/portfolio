@@ -48,8 +48,7 @@ outcomes:
     value: durch das Team selbst
     context: über das eigene CMS
 related:
-  - needou
-  - home-organizer
+  - rueckenwind
 internalNote: >-
   Freigegeben von Onofrio. Quelle: Positionierungsdokument, shop-little-italy.de
   (Stand 2026-12-14), Onofrio im Case-Durchgang 2026-12-14 (gebaut 2026, live
