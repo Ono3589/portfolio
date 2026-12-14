@@ -2,9 +2,9 @@
 /**
  * Hero-Oktopus: der Kupferstich K2, live gezeichnet (src/lib/octopus/engraving.ts).
  * Zustände: Erwachen (Arme wachsen und rollen sich ein), Atmen, Licht folgt dem Zeiger.
- * Beim Scrollen dreht er sich spiralförmig in die Tiefe, die Tentakeln werden entlang ihrer Spirale kürzer
- * und rollen sich in die Mitte ein,
- * der Lime-Kreis bleibt fast stehen, am Ende blendet alles aus. Das Nav-Logo ist die ganze Zeit sichtbar.
+ * Beim Scrollen dreht er sich spiralförmig gegen den Uhrzeigersinn, die Tentakeln werden entlang ihrer Spirale
+ * kürzer und rollen sich in die Mitte ein, dabei sinkt er in den Kreis hinein und verschwindet in der Tiefe.
+ * Der Lime-Kreis bleibt rund und in voller Größe stehen. Das Nav-Logo ist die ganze Zeit sichtbar.
  * Nur ab md. Bei reduzierter Bewegung ruhend. Ohne JavaScript als statische Maske.
  * Die Klasse html.octo-armed setzt index.astro schon im <head>, damit der Kreis nicht aufblitzt.
  */
@@ -101,14 +101,15 @@
       st.amp += (target - st.amp) * 0.05;
       if (!on) st.amp = 0;
 
-      // In die Tiefe: der Oktopus dreht sich spiralförmig nach hinten, die Arme ziehen sich entlang ihrer Spirale
-      // in die Mitte zurück und rollen sich dabei ein. Der Kreis bleibt fast stehen, am Ende blendet alles aus.
+      // Spiraldrehung: der Oktopus dreht sich gegen den Uhrzeigersinn, die Arme ziehen sich entlang ihrer Spirale
+      // in die Mitte zurück und rollen sich dabei ein.
       const k = sstep(0.02, 0.42, q);
-      const sc = 1 - 0.22 * k;
-      const sd = 1 - 0.1 * k;
-      const out = sstep(0.34, 0.5, q);
       const diskIn = ease(t / 0.9);
-
+      // Tiefe: nur der Oktopus sinkt in den Kreis hinein nach hinten, wird klein und blass und verschwindet.
+      // Der Lime-Kreis bleibt rund und in voller Größe stehen.
+      const d = sstep(0.02, 0.5, q);
+      const out = sstep(0.4, 0.56, q);
+      const sc = (1 - 0.22 * k) * (1 - 0.82 * d);
       const P: OctoParams = {
         grow: Math.min(1, t / 1.5),
         len: 1 - k,
@@ -121,12 +122,11 @@
         lx: st.lx,
         ly: st.ly,
         // Kreis im Maßstab des Canvas, damit die Linien im Kreis dunkel bleiben
-        disk: (diskIn * sd) / sc,
+        disk: diskIn / sc,
       };
-      cv.style.transform = k ? `scale(${sc.toFixed(4)})` : '';
-      cv.style.opacity = k ? String(1 - 0.3 * k) : '';
-      disk.style.transform = `scale(${(diskIn * sd).toFixed(4)})`;
-      stage.style.opacity = out ? String(1 - out) : '';
+      cv.style.transform = q ? `scale(${sc.toFixed(4)})` : '';
+      cv.style.opacity = q ? String((1 - 0.3 * k) * (1 - 0.35 * d) * (1 - out)) : '';
+      disk.style.transform = `scale(${diskIn.toFixed(4)})`;
       const gone = out > 0.995;
 
       const settling = Math.abs(st.tx - st.lx) + Math.abs(st.ty - st.ly) > 0.002 || Math.abs(target - st.amp) > 0.01;
