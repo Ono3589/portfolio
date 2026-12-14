@@ -2,8 +2,8 @@
 /**
  * Gestochener Körper (Kupferstich, gleiche Technik wie der Oktopus) für die drei Säulen:
  * Kugel = Design, Würfel = Strategie, Kegel = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
- * Beim Hover über die Säule flacht der Körper zur Fläche ab (Kugel→Kreis, Würfel→Quadrat, Kegel→Dreieck)
- * und färbt sich Lime; beim Verlassen kehrt er zurück. Auf Geräten ohne Hover passiert das,
+ * Beim Hover über die Säule dreht sich der Körper um die senkrechte Achse; nach der halben Drehung zeigt er
+ * seine flache Seite in Lime (Kugel→Kreis, Würfel→Quadrat, Kegel→Dreieck). Beim Verlassen dreht er zurück. Auf Geräten ohne Hover passiert das,
  * solange die Säule in der Bildmitte steht. Reduced Motion oder angehaltene Bewegung: Wechsel ohne Übergang.
  * Rein dekorativ (aria-hidden). Linien in Textfarbe, im dunklen Theme Lime.
  */
@@ -24,12 +24,8 @@ const { kind, class: cls = '' } = Astro.props;
 <script>
   import { sphere, cube, cone } from '../lib/octopus/etch';
 
-  const DUR = 1000;
+  const DUR = 1100;
   const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
-  const sstep = (a: number, b: number, x: number) => {
-    const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
-    return u * u * (3 - 2 * u);
-  };
   const still = () =>
     matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused';
 
@@ -49,10 +45,17 @@ const { kind, class: cls = '' } = Astro.props;
     }
     mask.width = tint.width = w;
     mask.height = tint.height = h;
-    // Abflachen zuerst, Lime am Ende
-    const t = ease(sstep(0, 0.8, s.p));
-    const lime = sstep(0.55, 0.95, s.p);
+    // Drehung um die senkrechte Achse wie eine Münze: erste Hälfte der gestochene Körper,
+    // nach der Kante (90°) die flache Form in Lime.
+    const a = Math.PI * ease(s.p);
+    const flat = a > Math.PI / 2;
+    const sx = Math.max(0.001, Math.abs(Math.cos(a)));
+    const t = flat ? 1 : 0;
+    const lime = flat ? 1 : 0;
     const m = mask.getContext('2d')!;
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.clearRect(0, 0, w, h);
+    m.setTransform(sx, 0, 0, 1, (w / 2) * (1 - sx), 0);
     const mm = Math.min(w, h);
     const k = el.dataset.etchSolid;
     if (k === 'sphere') sphere(m, w / 2, h / 2, mm * 0.42, 11, '#000', t);
