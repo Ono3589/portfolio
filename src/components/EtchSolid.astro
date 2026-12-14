@@ -1,11 +1,14 @@
 ---
 /**
  * Gestochener Körper (Kupferstich, gleiche Technik wie der Oktopus) für die drei Säulen:
- * Kugel = Design, Würfel = Strategie, Kegel = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
- * Rein dekorativ, ruhend. Linien in Textfarbe, im dunklen Theme Lime. Zeichnet bei Größen- und Theme-Wechsel neu.
+ * Kugel = Design, Würfel = Strategie, Pyramide = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
+ * Beim Hover über die Säule dreht sich der Körper räumlich um seine senkrechte Achse und wird dabei flach
+ * (Kugel→Kreis, Würfel→Quadrat, Pyramide→Dreieck), am Ende färbt er sich Lime. Beim Verlassen dreht er zurück. Auf Geräten ohne Hover passiert das,
+ * solange die Säule in der Bildmitte steht. Reduced Motion oder angehaltene Bewegung: Wechsel ohne Übergang.
+ * Rein dekorativ (aria-hidden). Linien in Textfarbe, im dunklen Theme Lime.
  */
 interface Props {
-  kind: 'sphere' | 'cube' | 'cone';
+  kind: 'sphere' | 'cube' | 'pyramid';
   class?: string;
 }
 const { kind, class: cls = '' } = Astro.props;
@@ -15,31 +18,124 @@ const { kind, class: cls = '' } = Astro.props;
 <style is:global>
   .etch-solid { --etch-line: var(--color-paper); position: relative; display: block; color: var(--etch-line); }
   [data-theme='dark'] .etch-solid { --etch-line: var(--color-lime); }
-  .etch-solid canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .etch-solid canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-lime); }
 </style>
 
 <script>
-  import { sphere, cube, cone } from '../lib/octopus/etch';
+  import { sphere, cube, pyramid } from '../lib/octopus/etch';
 
-  const els = [...document.querySelectorAll<HTMLElement>('[data-etch-solid]')];
-  const paint = (el: HTMLElement) => {
-    const cv = el.querySelector('canvas')!;
+  const DUR = 1500;
+  const sstep = (a: number, b: number, x: number) => {
+    const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  const still = () =>
+    matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused';
+
+  type S = { el: HTMLElement; cv: HTMLCanvasElement; p: number; to: number; raf: number; last: number };
+  const mask = document.createElement('canvas');
+  const tint = document.createElement('canvas');
+
+  const paint = (s: S) => {
+    const { el, cv } = s;
     const d = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(el.offsetWidth * d);
     const h = Math.round(el.offsetHeight * d);
     if (!w || !h) return;
-    cv.width = w;
-    cv.height = h;
-    const c = cv.getContext('2d')!;
-    const line = getComputedStyle(el).color;
-    const m = Math.min(w, h);
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    mask.width = tint.width = w;
+    mask.height = tint.height = h;
+    // Der Körper dreht sich räumlich um seine senkrechte Achse, der Blick von oben geht in die Seitenansicht über.
+    // Gegen Ende schwellen die Stichlinien zur Fläche an (Kreis, Quadrat, Dreieck), dann Lime.
+    const r = ease(s.p);
+    const t = ease(sstep(0.5, 1, s.p));
+    const lime = sstep(0.6, 0.9, s.p);
+    const m = mask.getContext('2d')!;
+    m.clearRect(0, 0, w, h);
+    const mm = Math.min(w, h);
     const k = el.dataset.etchSolid;
-    if (k === 'sphere') sphere(c, w / 2, h / 2, m * 0.42, 11, line);
-    else if (k === 'cube') cube(c, w / 2, h / 2 + m * 0.04, m * 0.4, line);
-    else cone(c, w / 2, h / 2, m * 0.36, m * 0.74, line);
+    if (k === 'sphere') sphere(m, w / 2, h / 2, mm * 0.42, 11, '#000', t, Math.PI * r, 0);
+    else if (k === 'cube')
+      cube(m, w / 2, h / 2 + mm * 0.04 * (1 - r), mm * 0.4, '#000', t, -Math.PI / 4 + 1.25 * Math.PI * r, Math.atan(1 / Math.SQRT2) * (1 - r));
+    else pyramid(m, w / 2, h / 2, mm * 0.31, mm * 0.72, '#000', t, -Math.PI / 4 + 1.25 * Math.PI * r, 0.33 * (1 - r));
+    const c = cv.getContext('2d')!;
+    const colorize = (color: string) => {
+      const x = tint.getContext('2d')!;
+      x.globalCompositeOperation = 'copy';
+      x.drawImage(mask, 0, 0);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = color;
+      x.fillRect(0, 0, w, h);
+      return tint;
+    };
+    c.clearRect(0, 0, w, h);
+    c.globalAlpha = 1;
+    c.drawImage(colorize(getComputedStyle(el).color), 0, 0);
+    if (lime > 0) {
+      c.globalAlpha = lime;
+      c.drawImage(colorize(getComputedStyle(cv).color), 0, 0);
+      c.globalAlpha = 1;
+    }
   };
-  const all = () => els.forEach(paint);
-  const ro = new ResizeObserver((en) => en.forEach((e) => paint(e.target as HTMLElement)));
-  els.forEach((el) => ro.observe(el));
+
+  const step = (s: S) => (now: number) => {
+    const dt = now - s.last;
+    s.last = now;
+    const dir = Math.sign(s.to - s.p);
+    s.p = Math.max(0, Math.min(1, s.p + (dir * dt) / DUR));
+    paint(s);
+    s.raf = s.p !== s.to ? requestAnimationFrame(step(s)) : 0;
+  };
+  const go = (s: S, to: number) => {
+    s.to = to;
+    if (still()) {
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      s.p = to;
+      paint(s);
+      return;
+    }
+    if (!s.raf && s.p !== to) {
+      s.last = performance.now();
+      s.raf = requestAnimationFrame(step(s));
+    }
+  };
+
+  const items: S[] = [...document.querySelectorAll<HTMLElement>('[data-etch-solid]')].map((el) => ({
+    el,
+    cv: el.querySelector('canvas')!,
+    p: 0,
+    to: 0,
+    raf: 0,
+    last: 0,
+  }));
+  const touch = matchMedia('(hover: none)').matches;
+  const io = touch
+    ? new IntersectionObserver(
+        (en) => en.forEach((e) => {
+          const s = items.find((i) => (i.el.closest('article') ?? i.el.parentElement) === e.target);
+          if (s) go(s, e.isIntersecting ? 1 : 0);
+        }),
+        { rootMargin: '-35% 0px -35% 0px' },
+      )
+    : null;
+  items.forEach((s) => {
+    const host = s.el.closest('article') ?? s.el.parentElement!;
+    if (io) io.observe(host);
+    else {
+      host.addEventListener('pointerenter', () => go(s, 1));
+      host.addEventListener('pointerleave', () => go(s, 0));
+    }
+  });
+  const all = () => items.forEach(paint);
+  const ro = new ResizeObserver((en) => en.forEach((e) => {
+    const s = items.find((i) => i.el === e.target);
+    if (s) paint(s);
+  }));
+  items.forEach((s) => ro.observe(s.el));
   new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 </script>
