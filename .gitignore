@@ -7,4 +7,5 @@ dist/
 .DS_Store
 .vercel/
 .wrangler/
+.content-check/
 .design-check/
