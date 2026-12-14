@@ -12,15 +12,16 @@ role:
 - Design
 services:
 - Produktdesign
+- Logo
 - Web-App
 - Push-Benachrichtigungen
 tools:
-- Claude
+- Claude Code
 - Open-Meteo
 - Cloudflare
 aiUsage:
   level: zentral
-  description: 'ANNAHME: Mit Claude gebaut. Idee, Bewertungslogik und Gestaltung lagen bei mir.'
+  description: 'Mit Claude Code gebaut. Das Design und das Logo habe ich zum großen Teil selbst entworfen und entwickelt.'
   models:
   - Claude
 challenge: 'Ich fahre mit dem E-Bike zur Arbeit, mit einem Bosch-Antrieb und der Purion-Bedienung, an der ich 2020 selbst mitgearbeitet habe. Jeden Morgen stellt sich dieselbe Frage: Passt das Wetter jetzt, und passt es auch am Abend auf dem Rückweg?'
@@ -34,5 +35,5 @@ related:
 - e-bike-remote
 internalNote: |-
   Von Onofrio im Case-Durchgang 2026-12-14 vorgeschlagen, statt Needou. Funktionen aus der App selbst (Stand 2026-12-14, Test mit Markgröningen nach Ludwigsburg).
-  ANNAHME: Jahr, Werkzeuge (Claude?) und eigene Nutzung fehlen noch; draft bis bestätigt.
+  Claude Code, Design und Logo von Onofrio (bestätigt 2026-12-14). ANNAHME: Jahr und eigene Nutzung fehlen noch; draft bis bestätigt.
 ---
