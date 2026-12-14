@@ -252,7 +252,7 @@ export default config({
             caption: fields.text({ label: 'Bildunterschrift' }),
             aiLabel: fields.text({
               label: 'AI-Kennzeichnung',
-              description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene mit AI generiert, Screenshot echt“. Leer lassen bei echten Fotos und Screenshots.',
+              description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“ (davor steht automatisch „AI-generiert:“). Leer lassen bei echten Fotos und Screenshots.',
             }),
           }),
           { label: 'Bildstrecke', itemLabel: (p) => p.fields.caption.value || p.fields.alt.value || 'Bild' },
