@@ -1,29 +1,36 @@
 ---
-title: Instagrid App, Website und Design System
+title: 'Instagrid: Marke und Design System von Grund auf'
 status: live
 aiVisible: true
 featured: true
-summary: Als UX Lead ein Team aus vier Designern geführt und App-Rebranding, Website für Lead-Generierung und das unternehmensweite Design System verantwortet.
+summary: Als UX Lead habe ich bei Instagrid ein Team aus vier Designern geführt. Wir haben die Marke von Grund auf aufgebaut, vom Logo bis zum Narrativ, und daraus ein Design System für App und Website entwickelt.
 client: Instagrid
 industry: Mobile Energie / Hardware
-year: 2023
-period: ab 2023
+year: 2024
+period: 2023 – 2025
 role:
 - Design
 - Strategie
 services:
 - Design Leadership
+- Markenentwicklung
 - App-Rebranding
 - Website
 - Design System
 tools:
 - Figma
-challenge: 'ANNAHME: Ein wachsendes Produktportfolio brauchte ein einheitliches Erscheinungsbild und ein Team, das skaliert. Bitte mit der echten Ausgangslage ersetzen.'
+- Storybook
+challenge: Als ich 2023 zu Instagrid kam, war das Unternehmen ein typisches Startup auf dem Weg in die Wachstumsphase. Es gab keine starke Marke, kein Design System und kein gemeinsames Narrativ. Damit fehlte die Grundlage, um digitale Produkte schnell und in gleicher Qualität zu bauen.
 approach:
-- Führung eines Teams aus vier Designern
-- Supervision des Rebrandings der Instagrid App
-- Website mit Fokus auf Lead-Generierung
-- Aufbau des Instagrid Design Systems
+- Ein Team aus vier Designern geführt
+- 'Die Marke von Grund auf aufgebaut, gemeinsam mit Adventure Club und Reactor: Logo, Schrift, Tonalität und Narrativ'
+- Die Instagrid App auf die neue Marke umgestellt
+- Die Website auf Anfragen von Interessenten ausgerichtet
+- 'Ein Design System entwickelt: Interviews mit dem Team, sechs Prinzipien, Komponenten in Figma und Storybook'
+outcomes:
+- metric: Launch der neuen Marke
+  value: '2024'
+  context: ein Jahr nach meinem Start bei Instagrid
 cover:
   image: ../../assets/cases/instagrid/app-einsatz.webp
   alt: 'Hand im Arbeitshandschuh hält ein Smartphone mit der Instagrid App, die Ladestand und Leistung eines mobilen Akkus zeigt.'
@@ -45,5 +52,15 @@ gallery:
   caption: 'Komponenten in Storybook dokumentiert, als gemeinsame Quelle für Design und Entwicklung'
 related:
 - measureon
-internalNote: 'Quelle: odifranco.de + Positionierungsdokument. ANNAHME: Kennzahlen fehlen noch.'
+internalNote: |-
+  Quelle: odifranco.de, Positionierungsdokument, Onofrio im Case-Durchgang 2026-12-14 (Ausgangslage, Partner Adventure Club und Reactor, Launch 2024).
+  Narrativ und Formel "Power your ..." von instagrid.co (Stand 2026-12), von Onofrio als gemeinsame Arbeit bestätigt.
 ---
+
+## Die Marke
+
+Gemeinsam mit Adventure Club und der Agentur Reactor haben wir die Marke um die Menschen gebaut, die draußen arbeiten: auf der Baustelle, am Filmset, auf der Bühne. Das Narrativ verspricht Strom, wo er gebraucht wird, leise, sauber und sofort da. Die Tonalität spricht Profis direkt an, mit kurzen Sätzen und einer Formel, die für jede Branche funktioniert: Power your jobsite, Power your set, Power your show.
+
+## Das Design System
+
+Auf der neuen Marke haben wir ein Design System aufgebaut. Es sollte Instagrid helfen, digitale Lösungen zu skalieren und in gleichbleibender Qualität an den Start zu bringen. Grundlage waren Interviews mit den Menschen, die damit arbeiten. Daraus entstanden sechs Prinzipien und eine Komponentenbibliothek, die in Storybook dokumentiert ist und Design und Entwicklung als gemeinsame Quelle dient.
