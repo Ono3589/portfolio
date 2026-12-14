@@ -21,10 +21,11 @@ aiUsage:
   description: Mit Lovable und Claude als eigenes Produkt gebaut und live gebracht.
   models:
   - Claude
-challenge: 'ANNAHME: Abrechnung mit Haushaltshilfen läuft oft auf Papier und ist fehleranfällig.'
+challenge: 'Needou löst ein Problem aus meinem eigenen Alltag: Arbeitszeit und Abrechnung mit einer Haushaltshilfe festhalten. Gleichzeitig wollte ich an einem echten Thema ausprobieren, wie weit ich mit AI-Modellen komme.'
 approach:
-- Arbeitszeit, Monatsabrechnung und digitale Unterschrift in einer App
-- E-Mail-Erinnerungen und PDF-Export
+- Arbeitszeit, Monatsabrechnung und digitale Unterschrift in einer App zusammengeführt
+- E-Mail-Erinnerungen und PDF-Export eingebaut
+- Mit Lovable und Claude gebaut und live gebracht
 related:
 - little-italy
 - home-organizer
