@@ -238,15 +238,25 @@ export function waves(
   for (let i = 0; i < lines; i++) {
     const y0 = pad + (i + 0.5) * sp;
     const f = fade === 'down' ? 1 - i / lines : fade === 'up' ? (i + 1) / lines : 1;
+    // Jede Linie läuft frei aus: eigener Anfang und eigenes Ende, spitz zulaufend wie ein Stichel-Strich,
+    // nie vom Bandrand abgeschnitten
+    const hsh = (k: number) => {
+      const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const x0 = w * (0.01 + 0.14 * hsh(1));
+    const x1 = w * (0.99 - 0.14 * hsh(2));
+    const L = (x1 - x0) * 0.18;
     const top: number[] = [];
     const bot: number[] = [];
-    for (let x = -step; x <= w + step; x += step) {
+    for (let x = x0; x <= x1 + 0.01; x = Math.min(x + step, x1 + (x < x1 ? 0 : 1))) {
       const hy = H(x, y0);
       const dx = (H(x + 1, y0) - H(x - 1, y0)) / 2;
       const dy = (H(x, y0 + 1) - H(x, y0 - 1)) / 2;
       const n = Math.hypot(dx, dy, 1);
       const I = lam(-dx / n, -dy / n, 1 / n) * 0.9 + 0.1;
-      const ww = Math.max(0.3, ink(1 - (1 - I) * 1.6, sp, 0.45) * (0.25 + 0.75 * f));
+      const taper = Math.min(sstep(x0, x0 + L, x), sstep(x1, x1 - L, x));
+      const ww = Math.max(0.3, ink(1 - (1 - I) * 1.6, sp, 0.45) * (0.25 + 0.75 * f)) * taper;
       top.push(x, y0 + hy - ww);
       bot.push(x, y0 + hy + ww);
     }

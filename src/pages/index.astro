@@ -75,8 +75,6 @@ import AiLabel from '../components/AiLabel.astro';
   <OctoStage slot="stage" />
   <Hero client:load prefix={profile.heroPrefix} roles={profile.heroWords} subline={profile.heroSubline} summary={profile.summary} availability={profile.availability} />
 
-  <EtchWaves fade="down" class="h-24 md:h-32" />
-
   <section id="profil" class="mx-auto max-w-7xl px-6 py-28">
     <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
       <h2 class="reveal font-display text-4xl font-semibold leading-tight tracking-tight md:order-2 md:text-5xl xl:text-6xl">{profile.headline}</h2>
@@ -192,7 +190,7 @@ import AiLabel from '../components/AiLabel.astro';
     <div class="reveal"><PromptConsole client:visible knowledge={knowledge} /></div>
   </section>
 
-  <EtchWaves fade="up" class="mb-16 h-24 md:h-32" />
+  <EtchWaves fade="up" class="mx-auto mb-16 h-24 max-w-7xl md:h-32" />
 
   <section id="kontakt" class="border-t border-line">
     <div class="mx-auto grid max-w-7xl gap-14 px-6 py-28 lg:grid-cols-[1.2fr_1fr] lg:items-center">
