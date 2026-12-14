@@ -2,7 +2,7 @@
  * Weitere Kupferstich-Elemente in derselben Technik wie der Oktopus (engraving.ts):
  * parallele Linien, deren Breite dem Licht folgt (Lambert, Exponent 1.4), Licht von links oben.
  * Alle Funktionen zeichnen in Gerätepixeln auf einen 2D-Kontext. Farbe kommt von außen (Token über CSS).
- * Kugel, Würfel, Pyramide für die drei Säulen auf der Startseite (EtchSolid.astro).
+ * Kugel, Würfel, Pyramide für die drei Säulen auf der Startseite (EtchSolid.astro), Wasseroberfläche (EtchWaves.astro).
  * Die Körper sind echt räumlich: Stichlinien hängen am Körper, das Licht bleibt fest (links oben).
  * yaw dreht um die senkrechte Achse, pitch neigt den Blick von oben. Parameter t (0..1) flacht ab:
  * die Linien schwellen an, bis sie zur Fläche verschmelzen (Kreis, Quadrat, Dreieck).
@@ -208,4 +208,49 @@ export function cube(c: Ctx, x: number, y: number, s: number, color: string, t =
     c.fill();
     c.globalAlpha = 1;
   }
+}
+
+/**
+ * Wasseroberfläche: waagrechte Linien über einer Wellenfläche, Breite nach Neigung zum Licht.
+ * t = Zeit in Sekunden für das Wogen. fade 'down': kräftig oben, zur Tiefe hin feiner; 'up' umgekehrt.
+ */
+export function waves(
+  c: Ctx,
+  w: number,
+  h: number,
+  color: string,
+  opts: { lines?: number; amp?: number; t?: number; fade?: 'down' | 'up' | 'none' } = {},
+) {
+  const { lines = 26, amp = 0.35, t = 0, fade = 'none' } = opts;
+  const sp = h / lines;
+  const A = sp * amp * 3;
+  const H = (x: number, y: number) =>
+    A *
+    (Math.sin(x * 0.012 + y * 0.004 + t * 0.6) * 0.6 +
+      Math.sin(x * 0.027 - y * 0.011 - t * 0.9) * 0.3 +
+      Math.sin(x * 0.055 + y * 0.02 + t * 1.3) * 0.12);
+  c.fillStyle = color;
+  c.beginPath();
+  const step = 4;
+  for (let i = 0; i < lines; i++) {
+    const y0 = (i + 0.5) * sp;
+    const f = fade === 'down' ? 1 - i / lines : fade === 'up' ? (i + 1) / lines : 1;
+    const top: number[] = [];
+    const bot: number[] = [];
+    for (let x = -step; x <= w + step; x += step) {
+      const hy = H(x, y0);
+      const dx = (H(x + 1, y0) - H(x - 1, y0)) / 2;
+      const dy = (H(x, y0 + 1) - H(x, y0 - 1)) / 2;
+      const n = Math.hypot(dx, dy, 1);
+      const I = lam(-dx / n, -dy / n, 1 / n) * 0.9 + 0.1;
+      const ww = Math.max(0.3, ink(1 - (1 - I) * 1.6, sp, 0.45) * (0.25 + 0.75 * f));
+      top.push(x, y0 + hy - ww);
+      bot.push(x, y0 + hy + ww);
+    }
+    c.moveTo(top[0], top[1]);
+    for (let k = 2; k < top.length; k += 2) c.lineTo(top[k], top[k + 1]);
+    for (let k = bot.length - 2; k >= 0; k -= 2) c.lineTo(bot[k], bot[k + 1]);
+    c.closePath();
+  }
+  c.fill();
 }

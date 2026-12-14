@@ -1,0 +1,76 @@
+---
+/**
+ * Gestochene Wasseroberfläche als Band zwischen Kapiteln (gleiche Technik wie Oktopus und Säulen-Körper).
+ * Wogt sehr langsam, nur solange sichtbar. Reduced Motion oder angehaltene Bewegung: steht still.
+ * Rein dekorativ (aria-hidden). Linien in Textfarbe, im dunklen Theme Lime.
+ * fade 'down': Oberfläche oben, zur Tiefe hin feiner; 'up': aus der Tiefe zur Oberfläche.
+ */
+interface Props {
+  fade?: 'down' | 'up';
+  class?: string;
+}
+const { fade = 'down', class: cls = '' } = Astro.props;
+---
+<div class:list={['etch-waves', cls]} data-etch-waves={fade} aria-hidden="true"><canvas></canvas></div>
+
+<style is:global>
+  .etch-waves { --etch-line: var(--color-paper); position: relative; color: var(--etch-line); }
+  [data-theme='dark'] .etch-waves { --etch-line: var(--color-lime); }
+  .etch-waves canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  import { waves } from '../lib/octopus/etch';
+
+  const root = document.documentElement;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => RM.matches || root.dataset.motion === 'paused';
+  const els = [...document.querySelectorAll<HTMLElement>('[data-etch-waves]')];
+  const seen = new Set<HTMLElement>();
+  const t0 = performance.now();
+
+  const paint = (el: HTMLElement, t: number) => {
+    const cv = el.querySelector('canvas')!;
+    const d = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(el.offsetWidth * d);
+    const h = Math.round(el.offsetHeight * d);
+    if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    const c = cv.getContext('2d')!;
+    c.clearRect(0, 0, w, h);
+    const fade = el.dataset.etchWaves === 'up' ? 'up' : 'down';
+    waves(c, w, h, getComputedStyle(el).color, { lines: Math.max(8, Math.round(h / (9 * d))), t, fade });
+  };
+  const now = () => (still() ? 0 : (performance.now() - t0) / 1000) * 0.5;
+  const all = () => els.forEach((el) => paint(el, now()));
+
+  let raf = 0;
+  const loop = () => {
+    raf = 0;
+    const t = now();
+    seen.forEach((el) => paint(el, t));
+    if (!still() && seen.size) raf = requestAnimationFrame(loop);
+  };
+  const kick = () => {
+    if (!raf && !still() && seen.size) raf = requestAnimationFrame(loop);
+  };
+
+  const io = new IntersectionObserver((en) => {
+    en.forEach((e) => (e.isIntersecting ? seen.add(e.target as HTMLElement) : seen.delete(e.target as HTMLElement)));
+    kick();
+  });
+  els.forEach((el) => io.observe(el));
+  new ResizeObserver(all).observe(document.body);
+  new MutationObserver(() => {
+    all();
+    kick();
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
+  RM.addEventListener('change', () => {
+    all();
+    kick();
+  });
+  all();
+</script>
