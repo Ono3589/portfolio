@@ -15,7 +15,7 @@ export function caseToMarkdown(entry: CollectionEntry<'cases'>, site: URL) {
     `- Rolle: ${d.role.join(', ')}`,
     `- Leistungen: ${d.services.join(', ')}`,
     d.tools.length ? `- Tools: ${d.tools.join(', ')}` : '',
-    d.aiUsage ? `- KI-Einsatz (${d.aiUsage.level}): ${d.aiUsage.description}` : '',
+    d.aiUsage ? `- AI-Einsatz (${d.aiUsage.level}): ${d.aiUsage.description}` : '',
     `- URL: ${new URL(`/cases/${entry.id}/`, site).href}`,
     d.liveUrl ? `- Live: ${d.liveUrl}` : '',
     '',

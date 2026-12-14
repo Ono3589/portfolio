@@ -50,8 +50,8 @@ related:
 - e-bike-remote
 internalNote: |-
   Von Onofrio gewünscht (2026-12-13). Quelle: odifranco.de/projects/lightguide.html.
-  Bilder: Bosch-Pressematerial von der alten Seite, Nutzungsrecht prüfen.
-  Zeitraum 2018 – 2020 und Kunde Bosch Sensortec aus dem alten CV abgeleitet (Station Robert Bosch GmbH, UX-Project Lead), bitte prüfen.
+  Bilder: Bosch-Pressematerial von der alten Seite, Nutzung von Onofrio bestätigt (2026-12-14).
+  Zeitraum 2018 – 2020, Kunde Bosch Sensortec und Teamgröße von Onofrio bestätigt (2026-12-14).
   Keine Nutzertests möglich, weil die Technik noch nicht zertifiziert war; nur interne Selbstversuche.
 ---
 
