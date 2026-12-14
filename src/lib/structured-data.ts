@@ -57,12 +57,15 @@ export function caseJson(entry: CollectionEntry<'cases'>, site: URL) {
   // Pflegefelder (Status, Freigabe, interne Notiz) gehören nicht in die öffentliche Ausgabe.
   const { status: _status, aiVisible: _ai, internalNote: _note, related, cover, gallery, ...data } = entry.data;
   // Bilder als absolute URL mit Alt-Text, damit Agenten sie direkt zitieren können.
-  const img = (i: { image: { src: string; width: number; height: number }; alt: string; caption?: string | null }) => ({
+  const img = (i: { image: { src: string; width: number; height: number }; alt: string; caption?: string | null; aiLabel?: string }) => ({
     url: new URL(i.image.src, site).href,
     width: i.image.width,
     height: i.image.height,
     alt: i.alt,
     ...(i.caption ? { caption: i.caption } : {}),
+    // Kennzeichnung AI-generierter Bilder, auch für Agenten.
+    aiGenerated: Boolean(i.aiLabel),
+    ...(i.aiLabel ? { aiLabel: i.aiLabel } : {}),
   });
   return {
     id: entry.id,

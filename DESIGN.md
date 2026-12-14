@@ -142,6 +142,11 @@ Regeln:
 - Keine Schatten. Tiefe entsteht durch Fläche und Linie. Ausnahme: Fokusring (§0).
 - Icons: ein Set, Strichstärke 1.5, nur wo sie Bedeutung tragen.
 - Bilder: echte Arbeit statt Stockfotos. Mockups ruhig, ohne schräge 3D-Perspektiven.
+- AI-generierte Bilder oder Bildteile (z. B. eine Mockup-Szene) tragen immer eine
+  sichtbare Kennzeichnung (`aiLabel`, Komponente `AiLabel`): als Bildunterschrift auf
+  der Case-Seite und als Label „Bild mit AI generiert“ auf der Case-Karte (dort `aria-hidden`, weil das
+  Cover dekorativ ist; Screenreader hören am Kartenende „Titelbild mit AI generiert.“).
+  Nie nur im Alt-Text (Blocker).
 
 ## 6. Bewegung (hyperdynamisch, aber kontrolliert)
 

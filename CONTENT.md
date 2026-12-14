@@ -62,6 +62,12 @@ dem Subagent `redaktions-pruefer` (liest wie ein Mensch, schlägt Formulierungen
 - Bilder in Case-Texten brauchen einen Alt-Text, der sagt, was zu sehen ist und
   warum es wichtig ist. Leerer Alt-Text nur für reine Deko (Blocker, wenn er fehlt).
   Nicht mit „Bild von“ oder „Screenshot von“ beginnen (Hinweis).
+- Bilder, die ganz oder teilweise mit AI generiert sind (auch nur die Szene um einen
+  echten Screenshot), werden überall sichtbar gekennzeichnet: Feld `aiLabel` am
+  Titelbild bzw. Galeriebild. Der Text sagt, was generiert ist und was echt ist.
+  Die Kennzeichnung erscheint auf der Case-Seite, auf der Case-Karte und im JSON
+  (`aiGenerated`). Nur im Alt-Text oder in der internen Notiz reicht nicht (Blocker).
+  Entschieden von Onofrio am 14.12.2026.
 - Linktexte beschreiben das Ziel: nie „hier“, „mehr“, „klicken“, „Link“ (Blocker).
 - Keine Information nur über Farbe, Position oder Emoji.
 
