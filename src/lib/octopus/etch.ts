@@ -3,8 +3,9 @@
  * parallele Linien, deren Breite dem Licht folgt (Lambert, Exponent 1.4), Licht von links oben.
  * Alle Funktionen zeichnen in Gerätepixeln auf einen 2D-Kontext. Farbe kommt von außen (Token über CSS).
  * Kugel, Würfel, Kegel für die drei Säulen auf der Startseite (EtchSolid.astro).
- * Parameter t (0..1) flacht den Körper ab: 0 = räumlicher Stich, 1 = flache Fläche (Kreis, Quadrat, Dreieck).
- * Die Linien schwellen dabei an, bis sie zur Fläche verschmelzen.
+ * Die Körper sind echt räumlich: Stichlinien hängen am Körper, das Licht bleibt fest (links oben).
+ * yaw dreht um die senkrechte Achse, pitch neigt den Blick von oben. Parameter t (0..1) flacht ab:
+ * die Linien schwellen an, bis sie zur Fläche verschmelzen (Kreis, Quadrat, Dreieck).
  */
 
 export type Ctx = CanvasRenderingContext2D;
@@ -24,8 +25,38 @@ const sstep = (a: number, b: number, x: number) => {
   return u * u * (3 - 2 * u);
 };
 
-/** Kugel aus konzentrischen Ringen (wie die Nabe des Oktopus); t: Ringe verschmelzen zur Scheibe */
-export function sphere(c: Ctx, x: number, y: number, R: number, rings = 11, color: string, t = 0) {
+type V3 = [number, number, number];
+/** Drehung um y (Gieren), dann um x (Blick von oben). Koordinaten: x rechts, y oben, z zum Betrachter. */
+const rotator = (yaw: number, pitch: number) => {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return (v: V3): V3 => {
+    const x1 = v[0] * cy + v[2] * sy;
+    const z1 = -v[0] * sy + v[2] * cy;
+    return [x1, v[1] * cp - z1 * sp, v[1] * sp + z1 * cp];
+  };
+};
+/** Licht im Bildschirmraum (y nach unten) für eine gedrehte Normale (y nach oben) */
+const shade = (n: V3) => lam(n[0], -n[1], n[2]);
+/** Strichstück von a nach b mit Halbbreiten wa, wb als Viereck in den aktuellen Pfad */
+const seg = (c: Ctx, a: [number, number], b: [number, number], wa: number, wb: number) => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  const nx = -dy / l;
+  const ny = dx / l;
+  c.moveTo(a[0] + nx * wa, a[1] + ny * wa);
+  c.lineTo(b[0] + nx * wb, b[1] + ny * wb);
+  c.lineTo(b[0] - nx * wb, b[1] - ny * wb);
+  c.lineTo(a[0] - nx * wa, a[1] - ny * wa);
+  c.closePath();
+};
+
+/**
+ * Kugel aus Breitenkreisen um eine Achse, die in Ruhe zum Betrachter zeigt (von vorn: konzentrische Ringe,
+ * wie die Nabe des Oktopus). Dreht sie sich, werden die Ringe zu Ellipsen und wandern über die Kugel.
+ */
+export function sphere(c: Ctx, x: number, y: number, R: number, rings = 11, color: string, t = 0, yaw = 0, pitch = 0) {
+  const rot = rotator(yaw, pitch);
   c.fillStyle = color;
   c.strokeStyle = color;
   c.lineWidth = Math.max(1, R * 0.012);
@@ -33,33 +64,34 @@ export function sphere(c: Ctx, x: number, y: number, R: number, rings = 11, colo
   c.arc(x, y, R, 0, Math.PI * 2);
   c.stroke();
   const sp = R / (rings + 0.5);
-  const seg = 96;
+  const N = 120;
   c.beginPath();
-  c.arc(x, y, sp * 0.55 * t, 0, Math.PI * 2);
-  for (let r = 1; r <= rings; r++) {
-    const rho = (R * r) / (rings + 0.5);
-    const q = rho / R;
-    const qz = Math.sqrt(Math.max(0, 1 - q * q));
-    const o: number[] = [];
-    const i: number[] = [];
-    for (let s = 0; s <= seg; s++) {
-      const a = (s / seg) * Math.PI * 2;
-      const dx = Math.cos(a);
-      const dy = Math.sin(a);
-      const w = Math.min(mix(ink(lam(q * dx, q * dy, qz), sp, 0.42), sp * 0.56, t), R - rho);
-      o.push(x + dx * (rho + w), y + dy * (rho + w));
-      i.push(x + dx * (rho - w), y + dy * (rho - w));
+  for (const side of [1, -1]) {
+    for (let r = 1; r <= rings; r++) {
+      const q = r / (rings + 0.5);
+      const qz = Math.sqrt(Math.max(0, 1 - q * q)) * side;
+      let prev: { p: [number, number]; w: number } | null = null;
+      for (let s = 0; s <= N; s++) {
+        const a = (s / N) * Math.PI * 2;
+        const n = rot([q * Math.cos(a), q * Math.sin(a), qz]);
+        if (n[2] < 0) {
+          prev = null;
+          continue;
+        }
+        // zum Rand hin (n.z klein) rücken die Linien optisch zusammen, also dünner
+        const w = mix(ink(shade(n), sp, 0.42) * (0.35 + 0.65 * Math.sqrt(n[2])), sp * 0.56, t);
+        const p: [number, number] = [x + n[0] * R, y - n[1] * R];
+        if (prev) seg(c, prev.p, p, prev.w, w);
+        prev = { p, w };
+      }
     }
-    c.moveTo(o[0], o[1]);
-    for (let k = 2; k < o.length; k += 2) c.lineTo(o[k], o[k + 1]);
-    c.closePath();
-    c.moveTo(i[i.length - 2], i[i.length - 1]);
-    for (let k = i.length - 4; k >= 0; k -= 2) c.lineTo(i[k], i[k + 1]);
-    c.closePath();
   }
   c.fill('nonzero');
-  if (t > 0.6) {
-    c.globalAlpha = sstep(0.6, 1, t);
+  c.beginPath();
+  c.arc(x, y, sp * 0.6 * t, 0, Math.PI * 2);
+  c.fill();
+  if (t > 0.5) {
+    c.globalAlpha = sstep(0.5, 1, t);
     c.beginPath();
     c.arc(x, y, R, 0, Math.PI * 2);
     c.fill();
@@ -67,75 +99,81 @@ export function sphere(c: Ctx, x: number, y: number, R: number, rings = 11, colo
   }
 }
 
-/** Kegel: Linien von der Spitze zur Grundfläche, Breite nach Licht; t: Grundfläche wird zur Linie, Kegel zum Dreieck */
-export function cone(c: Ctx, x: number, y: number, r: number, h: number, color: string, t = 0) {
-  const e = 0.32 * (1 - t);
-  const n = 26;
-  const ax = x;
-  const ay = y - h / 2;
-  const by = y + h / 2;
+/**
+ * Kegel mit Mantellinien, die am Körper hängen: dreht er sich um seine Achse, wandern sie seitlich und
+ * ändern mit dem festen Licht ihre Stärke. pitch = Blick von oben (Grundfläche als Ellipse), 0 = Seitenansicht, Dreieck.
+ */
+export function cone(c: Ctx, x: number, y: number, r: number, h: number, color: string, t = 0, yaw = 0, pitch = Math.asin(0.32)) {
+  const rot = rotator(yaw, pitch);
+  const n = 52;
+  const P = (v: V3): [number, number] => {
+    const q = rot(v);
+    return [x + q[0], y - q[1]];
+  };
+  const apex = P([0, h / 2, 0]);
   c.fillStyle = color;
   c.strokeStyle = color;
-  c.lineWidth = Math.max(1, r * 0.015);
   c.beginPath();
+  const len = Math.hypot(r, h);
   for (let k = 0; k < n; k++) {
-    const th = -Math.PI / 2 + ((k + 0.5) / n) * Math.PI;
-    const bx = x + r * Math.sin(th);
-    const byy = by + r * e * Math.cos(th);
-    const k2 = r / Math.hypot(r, h);
-    const sp = ((r * Math.PI) / n) * Math.cos(th) + 2;
-    const w = mix(Math.max(0.35, ink(lam(Math.sin(th) * (1 - k2), -k2, Math.cos(th) * (1 - k2)), sp)), sp * 0.6, t);
-    const dx = bx - ax;
-    const dy = byy - ay;
-    const l = Math.hypot(dx, dy);
-    const nx = -dy / l;
-    const ny = dx / l;
-    c.moveTo(ax, ay);
-    c.lineTo(bx + nx * w, byy + ny * w);
-    c.lineTo(bx - nx * w, byy - ny * w);
-    c.closePath();
+    const f = (k / n) * Math.PI * 2;
+    const nn = rot([(h * Math.cos(f)) / len, r / len, (h * Math.sin(f)) / len]);
+    if (nn[2] <= 0.01) continue;
+    const base = P([r * Math.cos(f), -h / 2, r * Math.sin(f)]);
+    const sp = ((2 * Math.PI * r) / n) * Math.sqrt(nn[2]) + 1;
+    const w = mix(Math.max(0.35, ink(shade(nn), sp)), sp * 0.6, t);
+    seg(c, apex, base, 0, w);
   }
   c.fill();
+  // Umriss: Mantelkanten zu den äußersten Punkten der Grundfläche, vordere Hälfte des Randes
+  const rim: [number, number][] = [];
+  for (let s = 0; s <= 96; s++) {
+    const f = (s / 96) * Math.PI * 2;
+    rim.push(P([r * Math.cos(f), -h / 2, r * Math.sin(f)]));
+  }
+  let li = 0, ri = 0;
+  rim.forEach((p, i) => {
+    if (p[0] < rim[li][0]) li = i;
+    if (p[0] > rim[ri][0]) ri = i;
+  });
+  // vorderer (unterer) Bogen von links nach rechts
+  const front: [number, number][] = [];
+  const by = rim.reduce((m, p) => m + p[1], 0) / rim.length;
+  for (const p of rim) if (p[1] >= by - 1e-6) front.push(p);
+  front.sort((a, b) => a[0] - b[0]);
+  c.lineWidth = Math.max(1, r * 0.015);
   c.beginPath();
-  c.moveTo(x - r, by);
-  c.lineTo(ax, ay);
-  c.lineTo(x + r, by);
-  c.ellipse(x, by, r, Math.max(0.001, r * e), 0, 0, Math.PI);
+  c.moveTo(rim[li][0], rim[li][1]);
+  c.lineTo(apex[0], apex[1]);
+  c.lineTo(rim[ri][0], rim[ri][1]);
+  for (let i = front.length - 1; i >= 0; i--) c.lineTo(front[i][0], front[i][1]);
+  c.closePath();
   c.stroke();
-  if (t > 0.6) {
-    c.globalAlpha = sstep(0.6, 1, t);
+  if (t > 0.5) {
+    c.globalAlpha = sstep(0.5, 1, t);
     c.fill();
     c.globalAlpha = 1;
   }
 }
 
 /**
- * Würfel, echt räumlich gedreht und parallel projiziert. t = 0: isometrisch (Oberseite, Vorder- und rechte Seite),
- * t = 1: frontal, nur die Vorderseite bleibt als Quadrat. Jede Fläche eine Schraffurrichtung, Strichbreite nach Licht.
- * s ist die Kantenlänge in der isometrischen Ansicht; das Quadrat am Ende wird größer, damit es neben Kreis und Dreieck besteht.
+ * Würfel, echt räumlich gedreht und parallel projiziert. Ruhe (yaw −45°, Blick von oben): isometrisch.
+ * Jede Fläche eine Schraffurrichtung, Strichbreite nach Licht. Mit t wächst er, damit das Quadrat am Ende neben Kreis und Dreieck besteht.
  */
-export function cube(c: Ctx, x: number, y: number, s: number, color: string, t = 0) {
-  const yaw = (-Math.PI / 4) * (1 - t);
-  const pitch = Math.atan(1 / Math.SQRT2) * (1 - t);
+export function cube(c: Ctx, x: number, y: number, s: number, color: string, t = 0, yaw = -Math.PI / 4, pitch = Math.atan(1 / Math.SQRT2)) {
+  const rot = rotator(yaw, pitch);
   const a = (s / 2) * mix(1, 1.6, t);
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp0 = Math.sin(pitch);
-  // Drehung: erst um y (Gieren), dann um x (Nicken, Blick von oben). Koordinaten: x rechts, y oben, z zum Betrachter.
-  const rot = (v: [number, number, number]): [number, number, number] => {
-    const x1 = v[0] * cy + v[2] * sy;
-    const z1 = -v[0] * sy + v[2] * cy;
-    const y2 = v[1] * cp - z1 * sp0;
-    const z2 = v[1] * sp0 + z1 * cp;
-    return [x1, y2, z2];
-  };
-  const pr = (v: [number, number, number]): [number, number] => {
+  const pr = (v: V3): [number, number] => {
     const r = rot(v);
     return [x + r[0] * a, y - r[1] * a];
   };
-  // Flächen: Normale, vier Ecken (Reihenfolge: Linien parallel zu 0→1, verschoben entlang 0→3), Linienzahl
-  const F: { n: [number, number, number]; p: [number, number, number][]; k: number }[] = [
+  const F: { n: V3; p: V3[]; k: number }[] = [
     { n: [0, 0, 1], p: [[-1, 1, 1], [-1, -1, 1], [1, -1, 1], [1, 1, 1]], k: 16 },
+    { n: [0, 0, -1], p: [[1, 1, -1], [1, -1, -1], [-1, -1, -1], [-1, 1, -1]], k: 16 },
     { n: [1, 0, 0], p: [[1, 1, 1], [1, 1, -1], [1, -1, -1], [1, -1, 1]], k: 18 },
+    { n: [-1, 0, 0], p: [[-1, 1, -1], [-1, 1, 1], [-1, -1, 1], [-1, -1, -1]], k: 18 },
     { n: [0, 1, 0], p: [[-1, 1, 1], [-1, 1, -1], [1, 1, -1], [1, 1, 1]], k: 14 },
+    { n: [0, -1, 0], p: [[-1, -1, -1], [-1, -1, 1], [1, -1, 1], [1, -1, -1]], k: 14 },
   ];
   c.fillStyle = color;
   c.strokeStyle = color;
@@ -145,10 +183,8 @@ export function cube(c: Ctx, x: number, y: number, s: number, color: string, t =
     if (nr[2] < 0.02) continue;
     const q = f.p.map(pr);
     vis.push(q);
-    // Licht im Bildschirmraum (y nach unten), wie die übrigen Elemente
-    const I = lam(nr[0], -nr[1], nr[2]);
     const sp = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) / f.k;
-    const w = mix(Math.max(0.3, ink(I, sp, 0.7)), sp * 0.56, t);
+    const w = mix(Math.max(0.3, ink(shade(nr), sp, 0.7)), sp * 0.56, t);
     c.beginPath();
     for (let k = 0; k < f.k; k++) {
       const u = (k + 0.5) / f.k;
@@ -168,8 +204,8 @@ export function cube(c: Ctx, x: number, y: number, s: number, color: string, t =
     c.closePath();
   }
   c.stroke();
-  if (t > 0.6) {
-    c.globalAlpha = sstep(0.6, 1, t);
+  if (t > 0.5) {
+    c.globalAlpha = sstep(0.5, 1, t);
     c.fill();
     c.globalAlpha = 1;
   }

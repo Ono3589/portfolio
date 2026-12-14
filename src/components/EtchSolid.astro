@@ -2,8 +2,8 @@
 /**
  * Gestochener Körper (Kupferstich, gleiche Technik wie der Oktopus) für die drei Säulen:
  * Kugel = Design, Würfel = Strategie, Kegel = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
- * Beim Hover über die Säule dreht sich der Körper um die senkrechte Achse; nach der halben Drehung zeigt er
- * seine flache Seite in Lime (Kugel→Kreis, Würfel→Quadrat, Kegel→Dreieck). Beim Verlassen dreht er zurück. Auf Geräten ohne Hover passiert das,
+ * Beim Hover über die Säule dreht sich der Körper räumlich um seine senkrechte Achse und wird dabei flach
+ * (Kugel→Kreis, Würfel→Quadrat, Kegel→Dreieck), am Ende färbt er sich Lime. Beim Verlassen dreht er zurück. Auf Geräten ohne Hover passiert das,
  * solange die Säule in der Bildmitte steht. Reduced Motion oder angehaltene Bewegung: Wechsel ohne Übergang.
  * Rein dekorativ (aria-hidden). Linien in Textfarbe, im dunklen Theme Lime.
  */
@@ -24,7 +24,11 @@ const { kind, class: cls = '' } = Astro.props;
 <script>
   import { sphere, cube, cone } from '../lib/octopus/etch';
 
-  const DUR = 1100;
+  const DUR = 1500;
+  const sstep = (a: number, b: number, x: number) => {
+    const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
   const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const still = () =>
     matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused';
@@ -45,22 +49,19 @@ const { kind, class: cls = '' } = Astro.props;
     }
     mask.width = tint.width = w;
     mask.height = tint.height = h;
-    // Drehung um die senkrechte Achse wie eine Münze: erste Hälfte der gestochene Körper,
-    // nach der Kante (90°) die flache Form in Lime.
-    const a = Math.PI * ease(s.p);
-    const flat = a > Math.PI / 2;
-    const sx = Math.max(0.001, Math.abs(Math.cos(a)));
-    const t = flat ? 1 : 0;
-    const lime = flat ? 1 : 0;
+    // Der Körper dreht sich räumlich um seine senkrechte Achse, der Blick von oben geht in die Seitenansicht über.
+    // Gegen Ende schwellen die Stichlinien zur Fläche an (Kreis, Quadrat, Dreieck), dann Lime.
+    const r = ease(s.p);
+    const t = ease(sstep(0.5, 1, s.p));
+    const lime = sstep(0.6, 0.9, s.p);
     const m = mask.getContext('2d')!;
-    m.setTransform(1, 0, 0, 1, 0, 0);
     m.clearRect(0, 0, w, h);
-    m.setTransform(sx, 0, 0, 1, (w / 2) * (1 - sx), 0);
     const mm = Math.min(w, h);
     const k = el.dataset.etchSolid;
-    if (k === 'sphere') sphere(m, w / 2, h / 2, mm * 0.42, 11, '#000', t);
-    else if (k === 'cube') cube(m, w / 2, h / 2 + mm * 0.04 * (1 - t), mm * 0.4, '#000', t);
-    else cone(m, w / 2, h / 2, mm * 0.36, mm * 0.74, '#000', t);
+    if (k === 'sphere') sphere(m, w / 2, h / 2, mm * 0.42, 11, '#000', t, Math.PI * r, 0);
+    else if (k === 'cube')
+      cube(m, w / 2, h / 2 + mm * 0.04 * (1 - r), mm * 0.4, '#000', t, -Math.PI / 4 + 1.25 * Math.PI * r, Math.atan(1 / Math.SQRT2) * (1 - r));
+    else cone(m, w / 2, h / 2, mm * 0.36, mm * 0.74, '#000', t, Math.PI * r, Math.asin(0.32) * (1 - r));
     const c = cv.getContext('2d')!;
     const colorize = (color: string) => {
       const x = tint.getContext('2d')!;
