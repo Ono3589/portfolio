@@ -40,16 +40,20 @@ outcomes:
 cover:
   image: ../../assets/cases/rueckenwind/drei-screens.webp
   alt: 'Drei iPhones mit Rückenwind: Startbildschirm mit Radfahrer vor Abendsonne, die Tagesansicht mit 100 von 100 Punkten und „Ja, rollen!“, und die Auswahl der Radwetter-Profile.'
+  aiLabel: 'Radfahrer-Illustrationen in der App, erstellt mit AI. Die Screens sind echt.'
 gallery:
 - image: ../../assets/cases/rueckenwind/heute.webp
   alt: 'iPhone mit der Tagesansicht: Radwetter 100 von 100, „Ja, rollen!“, Karten für Hin- und Rückweg mit Temperatur, Regenrisiko und Wind, darunter die Hinweise Licht an und Handschuhe.'
+  aiLabel: 'Radfahrer-Illustrationen in der App, erstellt mit AI. Die Screens sind echt.'
   caption: 'Eine Antwort für den ganzen Tag: Hin- und Rückweg getrennt bewertet'
 - image: ../../assets/cases/rueckenwind/radwetter-profile.webp
   alt: 'iPhone mit den drei Radwetter-Profilen Entspannt, Ausgewogen und Hartgesotten, jeweils mit Mindesttemperatur, Regenrisiko und Windgrenze.'
+  aiLabel: 'Radfahrer-Illustrationen in der App, erstellt mit AI. Die Screens sind echt.'
   caption: 'Drei Profile als Start, jede Schwelle lässt sich anpassen'
 related:
 - e-bike-remote
 internalNote: |-
+  Illustrationen in der App mit AI erstellt (Onofrio, 14.12.2026), Bilder deshalb mit aiLabel.
   Von Onofrio im Case-Durchgang 2026-12-14 vorgeschlagen, statt Needou. Funktionen aus der App selbst (Stand 2026-12-14, Test mit Markgröningen nach Ludwigsburg).
   Claude Code, Design und Logo von Onofrio (bestätigt 2026-12-14). Gebaut Herbst 2026, tägliche Nutzung bestätigt (2026-12-14). Screenshots mit Beispielstrecke Markgröningen–Ludwigsburg, Mockups selbst gerendert (kein Apple-Material).
 ---
