@@ -3,7 +3,7 @@
  * Gestochene Wasseroberfläche als Band zwischen Kapiteln (gleiche Technik wie Oktopus und Säulen-Körper).
  * Wogt sehr langsam, nur solange sichtbar. Reduced Motion oder angehaltene Bewegung: steht still.
  * Rein dekorativ (aria-hidden). Linien in Textfarbe (auch im dunklen Theme, Lime bleibt Flächen vorbehalten).
- * Im Bauhaus-Theme ausgeblendet (dort nur geometrische Haarlinien). Mobil steht ein Band mit fade "down" still,
+ * Mobil steht ein Band mit fade "down" still,
  * damit es nicht gleichzeitig mit dem Punktfeld des Hero wogt.
  * fade 'down': Oberfläche oben, zur Tiefe hin feiner; 'up': aus der Tiefe zur Oberfläche.
  */
@@ -17,7 +17,6 @@ const { fade = 'down', class: cls = '' } = Astro.props;
 
 <style is:global>
   .etch-waves { --etch-line: var(--color-paper); position: relative; color: var(--etch-line); }
-  [data-theme='bauhaus'] .etch-waves { display: none; }
   .etch-waves canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 </style>
 
