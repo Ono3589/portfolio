@@ -47,11 +47,23 @@ outcomes:
   - metric: Pflege
     value: durch das Team selbst
     context: über das eigene CMS
+cover:
+  image: ../../assets/cases/little-italy/mockup-startseite.webp
+  alt: 'Laptop auf einer Holztheke in einer mit AI generierten Ladenszene. Auf dem Display die echte Startseite von Little Italy mit dem After-Work-Aperitivo, der jeden Donnerstag stattfindet.'
+gallery:
+- image: ../../assets/cases/little-italy/screen-shop.webp
+  alt: 'Shop-Übersicht von Little Italy: Einstieg in den Geschenkkorb, Suche, Filter nach Kategorie, Marke und Region und die ersten Produktkarten.'
+  caption: 'Stöbern nach Region: Nord, Mitte, Süd, Inseln'
+- image: ../../assets/cases/little-italy/screen-geschenkkorb.webp
+  alt: 'Geschenkkorb-Konfigurator von Little Italy: Schrittanzeige mit Größe, Produkte, Verpackung und Fertig, darunter drei Korbgrößen zur Auswahl.'
+  caption: 'Konfigurator in vier Schritten, zuerst eine von drei Korbgrößen'
 related:
   - rueckenwind
 internalNote: >-
   Freigegeben von Onofrio. Quelle: Positionierungsdokument, shop-little-italy.de
   (Stand 2026-12-14), Onofrio im Case-Durchgang 2026-12-14 (gebaut 2026, live
   November 2026, befreundet mit der Familie, Pflege durch das Team, Migration
-  wegen Kosten und Datenschutz).
+  wegen Kosten und Datenschutz). Bilder: echte Screenshots der Live-Seite
+  (2026-12-14); die Ladenszenen der Mockups sind mit Runway generiert, nicht der echte
+  Laden.
 ---
