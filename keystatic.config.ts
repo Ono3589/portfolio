@@ -238,6 +238,10 @@ export default config({
           {
             image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/' }),
             alt: fields.text({ label: 'Alt-Text', description: 'Was ist zu sehen? Kurz und sachlich, für Screenreader.' }),
+            aiLabel: fields.text({
+              label: 'AI-Kennzeichnung',
+              description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“ (davor steht automatisch „AI-generiert:“). Leer lassen bei echten Fotos und Screenshots.',
+            }),
           },
           { label: 'Titelbild', description: 'Erscheint auf der Case-Karte und oben auf der Case-Seite' },
         ),
@@ -246,6 +250,10 @@ export default config({
             image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/', validation: { isRequired: true } }),
             alt: fields.text({ label: 'Alt-Text', validation: { length: { min: 10 } } }),
             caption: fields.text({ label: 'Bildunterschrift' }),
+            aiLabel: fields.text({
+              label: 'AI-Kennzeichnung',
+              description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene mit AI generiert, Screenshot echt“. Leer lassen bei echten Fotos und Screenshots.',
+            }),
           }),
           { label: 'Bildstrecke', itemLabel: (p) => p.fields.caption.value || p.fields.alt.value || 'Bild' },
         ),

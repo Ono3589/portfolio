@@ -64,6 +64,7 @@ const knowledge: KnowledgeItem[] = [
   },
 ];
 
+import AiLabel from '../components/AiLabel.astro';
 ---
 <Base>
   <script is:inline slot="head">
@@ -131,8 +132,9 @@ const knowledge: KnowledgeItem[] = [
       {cases.map((c) => (
         <a href={`/cases/${c.id}/`} class="bh-card reveal group relative overflow-hidden rounded-3xl border border-line bg-ink-2 p-8 transition-colors hover:border-mute">
           {c.data.cover && (
-            <div class="case-img -mx-8 -mt-8 mb-8 aspect-[16/10] overflow-hidden border-b border-line">
+            <div class="case-img relative -mx-8 -mt-8 mb-8 aspect-[16/10] overflow-hidden border-b border-line">
               <Picture src={c.data.cover.image} alt="" formats={['avif', 'webp']} widths={[480, 720, 960]} sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+              {c.data.cover.aiLabel && <AiLabel variant="chip" />}
             </div>
           )}
           <div class="relative flex items-center justify-between text-xs text-mute">
@@ -148,6 +150,7 @@ const knowledge: KnowledgeItem[] = [
             </p>
           )}
           <span class="relative mt-8 inline-block text-sm transition group-hover:translate-x-1">Case lesen →</span>
+          {c.data.cover?.aiLabel && <span class="sr-only">Titelbild mit AI generiert.</span>}
         </a>
       ))}
     </div>

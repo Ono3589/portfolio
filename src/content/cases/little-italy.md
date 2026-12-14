@@ -50,6 +50,7 @@ outcomes:
 cover:
   image: ../../assets/cases/little-italy/mockup-startseite.webp
   alt: 'Laptop auf einer Holztheke in einer mit AI generierten Ladenszene. Auf dem Display die echte Startseite von Little Italy mit dem After-Work-Aperitivo, der jeden Donnerstag stattfindet.'
+  aiLabel: 'Ladenszene, erstellt mit Runway. Der Screenshot auf dem Display ist echt.'
 gallery:
 - image: ../../assets/cases/little-italy/screen-shop.webp
   alt: 'Shop-Übersicht von Little Italy: Einstieg in den Geschenkkorb, Suche, Filter nach Kategorie, Marke und Region und die ersten Produktkarten.'

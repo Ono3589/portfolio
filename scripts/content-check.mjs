@@ -203,6 +203,17 @@ async function checkCases(parseYaml, profile, ctx) {
     if ((d.summary ?? '').length > CFG.maxSummary) add('blocker', '§1 Länge', at(d.summary, 'summary'), `summary hat ${d.summary.length} Zeichen (max. ${CFG.maxSummary}).`);
     (d.outcomes ?? []).forEach((o, i) => { if (!o.context) add('hint', '§5 Fakten', at(o.metric, `outcomes[${i}]`), `Kennzahl „${o.metric}: ${o.value}“ ohne Quelle oder Zeitraum.`, 'context ergänzen.'); });
 
+    // §4 AI-generierte Bilder sichtbar kennzeichnen
+    const AI_IMG = /\b(generier\w*|generated|runway|midjourney|dall-?e|stable diffusion|firefly|nano banana|ki-bild|ai-bild)\b/i;
+    const imgs = [...(d.cover?.image ? [{ ...d.cover, path: 'cover' }] : []), ...(d.gallery ?? []).map((g, i) => ({ ...g, path: `gallery[${i}]` }))];
+    for (const im of imgs) {
+      const hint = [im.alt, im.caption].filter(Boolean).join(' ');
+      if (AI_IMG.test(hint) && !im.aiLabel?.trim())
+        add('blocker', '§4 AI-Bild', at(im.image, im.path), `${im.path}: Bild wird als generiert beschrieben, hat aber kein aiLabel.`, 'aiLabel setzen, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“.');
+    }
+    if (AI_IMG.test(d.internalNote ?? '') && imgs.length && !imgs.some((im) => im.aiLabel?.trim()))
+      add('blocker', '§4 AI-Bild', at('internalNote:'), 'internalNote erwähnt generierte Bilder, aber kein Bild hat ein aiLabel.', 'Betroffene Bilder mit aiLabel kennzeichnen.');
+
     // related
     for (const r of d.related ?? []) {
       if (!all[r]) add('blocker', '§1 Verweis', at(r, 'related'), `related: „${r}“ existiert nicht.`);
