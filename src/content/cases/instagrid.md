@@ -29,8 +29,11 @@ approach:
 - 'Ein Design System entwickelt: Interviews mit dem Team, sechs Prinzipien, Komponenten in Figma und Storybook'
 outcomes:
 - metric: Launch der neuen Marke
-  value: '2024'
-  context: ein Jahr nach meinem Start bei Instagrid
+  value: Ende 2024
+  context: auf Website, App und Kommunikation
+- metric: Launch des Design Systems
+  value: Anfang 2025
+  context: als gemeinsame Quelle für Design und Entwicklung
 cover:
   image: ../../assets/cases/instagrid/app-einsatz.webp
   alt: 'Hand im Arbeitshandschuh hält ein Smartphone mit der Instagrid App, die Ladestand und Leistung eines mobilen Akkus zeigt.'
@@ -53,7 +56,7 @@ gallery:
 related:
 - measureon
 internalNote: |-
-  Quelle: odifranco.de, Positionierungsdokument, Onofrio im Case-Durchgang 2026-12-14 (Ausgangslage, Partner Adventure Club und Reactor, Launch 2024).
+  Quelle: odifranco.de, Positionierungsdokument, Onofrio im Case-Durchgang 2026-12-14 (Ausgangslage, Partner Adventure Club und Reactor, Marke Ende 2024, Design System Anfang 2025). ANNAHME: Kontext 'auf Website, App und Kommunikation' bitte bestätigen.
   Narrativ und Formel "Power your ..." von instagrid.co (Stand 2026-12), von Onofrio als gemeinsame Arbeit bestätigt.
 ---
 
