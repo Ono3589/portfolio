@@ -2,7 +2,9 @@
 /**
  * Gestochene Wasseroberfläche als Band zwischen Kapiteln (gleiche Technik wie Oktopus und Säulen-Körper).
  * Wogt sehr langsam, nur solange sichtbar. Reduced Motion oder angehaltene Bewegung: steht still.
- * Rein dekorativ (aria-hidden). Linien in Textfarbe, im dunklen Theme Lime.
+ * Rein dekorativ (aria-hidden). Linien in Textfarbe (auch im dunklen Theme, Lime bleibt Flächen vorbehalten).
+ * Im Bauhaus-Theme ausgeblendet (dort nur geometrische Haarlinien). Mobil steht das obere Band still,
+ * damit es nicht gleichzeitig mit dem Punktfeld des Hero wogt.
  * fade 'down': Oberfläche oben, zur Tiefe hin feiner; 'up': aus der Tiefe zur Oberfläche.
  */
 interface Props {
@@ -15,7 +17,7 @@ const { fade = 'down', class: cls = '' } = Astro.props;
 
 <style is:global>
   .etch-waves { --etch-line: var(--color-paper); position: relative; color: var(--etch-line); }
-  [data-theme='dark'] .etch-waves { --etch-line: var(--color-lime); }
+  [data-theme='bauhaus'] .etch-waves { display: none; }
   .etch-waves canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 </style>
 
@@ -24,10 +26,13 @@ const { fade = 'down', class: cls = '' } = Astro.props;
 
   const root = document.documentElement;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const MOB = matchMedia('(max-width: 767px)');
   const still = () => RM.matches || root.dataset.motion === 'paused';
+  const frozen = (el: HTMLElement) => still() || (MOB.matches && el.dataset.etchWaves === 'down');
   const els = [...document.querySelectorAll<HTMLElement>('[data-etch-waves]')];
   const seen = new Set<HTMLElement>();
-  const t0 = performance.now();
+  let clock = 0;
+  let last = performance.now();
 
   const paint = (el: HTMLElement, t: number) => {
     const cv = el.querySelector('canvas')!;
@@ -42,20 +47,33 @@ const { fade = 'down', class: cls = '' } = Astro.props;
     const c = cv.getContext('2d')!;
     c.clearRect(0, 0, w, h);
     const fade = el.dataset.etchWaves === 'up' ? 'up' : 'down';
-    waves(c, w, h, getComputedStyle(el).color, { lines: Math.max(8, Math.round(h / (9 * d))), t, fade });
+    waves(c, w, h, getComputedStyle(el).color, { lines: Math.max(8, Math.round(h / (12 * d))), t, fade });
   };
-  const now = () => (still() ? 0 : (performance.now() - t0) / 1000) * 0.5;
-  const all = () => els.forEach((el) => paint(el, now()));
+  // Zeit läuft nur, solange nicht angehalten; beim Anhalten bleibt das Bild stehen, statt zu springen
+  const tick = () => {
+    const n = performance.now();
+    if (!still()) clock += ((n - last) / 1000) * 0.5;
+    last = n;
+    return clock;
+  };
+  const all = () => {
+    const t = tick();
+    els.forEach((el) => paint(el, t));
+  };
 
   let raf = 0;
   const loop = () => {
     raf = 0;
-    const t = now();
-    seen.forEach((el) => paint(el, t));
-    if (!still() && seen.size) raf = requestAnimationFrame(loop);
+    const t = tick();
+    const live = [...seen].filter((el) => !frozen(el));
+    live.forEach((el) => paint(el, t));
+    if (live.length) raf = requestAnimationFrame(loop);
   };
   const kick = () => {
-    if (!raf && !still() && seen.size) raf = requestAnimationFrame(loop);
+    if (!raf && [...seen].some((el) => !frozen(el))) {
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
   };
 
   const io = new IntersectionObserver((en) => {
@@ -63,7 +81,8 @@ const { fade = 'down', class: cls = '' } = Astro.props;
     kick();
   });
   els.forEach((el) => io.observe(el));
-  new ResizeObserver(all).observe(document.body);
+  const ro = new ResizeObserver(all);
+  els.forEach((el) => ro.observe(el));
   new MutationObserver(() => {
     all();
     kick();

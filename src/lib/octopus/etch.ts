@@ -221,8 +221,11 @@ export function waves(
   color: string,
   opts: { lines?: number; amp?: number; t?: number; fade?: 'down' | 'up' | 'none' } = {},
 ) {
-  const { lines = 26, amp = 0.35, t = 0, fade = 'none' } = opts;
-  const sp = h / lines;
+  const { lines = 26, amp = 0.25, t = 0, fade = 'none' } = opts;
+  // oben und unten um die Wellenhöhe einrücken, damit keine Kämme am Bandrand abgeschnitten werden
+  const A0 = (h / lines) * amp * 3;
+  const pad = A0 * 1.15 + 1;
+  const sp = (h - 2 * pad) / lines;
   const A = sp * amp * 3;
   const H = (x: number, y: number) =>
     A *
@@ -233,7 +236,7 @@ export function waves(
   c.beginPath();
   const step = 4;
   for (let i = 0; i < lines; i++) {
-    const y0 = (i + 0.5) * sp;
+    const y0 = pad + (i + 0.5) * sp;
     const f = fade === 'down' ? 1 - i / lines : fade === 'up' ? (i + 1) / lines : 1;
     const top: number[] = [];
     const bot: number[] = [];
