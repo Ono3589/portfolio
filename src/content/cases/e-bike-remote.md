@@ -3,13 +3,15 @@ title: 'Bosch E-Bike: ein Bedienkonzept, das in Serie ging'
 status: live
 aiVisible: true
 featured: false
-summary: Ich habe die Bedienung des Purion-Systems getestet und daraus ein Konzept entwickelt, das mit vielen Fernbedienungen und Displays funktioniert. Es ging in Serie und steckt bis heute in jedem Bosch E-Bike.
+summary: Als Projektleiter habe ich die Bedienung des Purion-Systems getestet und daraus ein Konzept entwickelt, das mit vielen Fernbedienungen und Displays funktioniert. Es ging in Serie und steckt bis heute in jedem Bosch E-Bike.
 client: Bosch
 industry: Mobilität / E-Bike
+year: 2020
 role:
 - Design
 - Strategie
 services:
+- Projektleitung
 - Nutzertests
 - Prototyping
 - Bedienkonzept
@@ -19,6 +21,7 @@ tools:
 - Makey Makey
 challenge: Bosch baute ein neues Portfolio an Bediencomputern für E-Bikes auf, und unser Team sollte das E-Bike-Team dabei unterstützen. Das erste System war Purion, eine Fernbedienung am Lenker mit separatem Display. Unser Auftrag war, UI und Bedienung zu prüfen und zu testen.
 approach:
+- Die Projektleitung übernommen und das Prototyping verantwortet
 - UI und Bedienung des Purion-Systems analysiert
 - Einen Prototyp aus Makey Makey und Laptop gebaut, um Fernbedienung und Display gemeinsam zu testen
 - Nutzertests mit dem Prototyp durchgeführt
@@ -39,5 +42,5 @@ related:
 - measureon
 internalNote: |-
   Quelle: odifranco.de, Onofrio im Case-Durchgang 2026-12-14 (Rolle UX Senior Designer und Prototyper bei Bosch, Purion, Serie bis heute).
-  ANNAHME: Zeitraum fehlt noch.
+  2020; offiziell UX Manager, im Projekt Leitung und Prototyping.
 ---
