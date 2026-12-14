@@ -3,7 +3,7 @@ title: 'Rückenwind: jeden Morgen eine klare Antwort, ob heute ein Radtag wird'
 status: draft
 aiVisible: true
 featured: false
-summary: Eine Web-App für meinen Arbeitsweg mit dem E-Bike. Sie prüft das Wetter für Hin- und Rückweg, sagt morgens, ob das Rad drankommt, und zählt Kilometer, Ersparnis gegenüber dem Auto und Kalorien.
+summary: 'Eine Web-App für meinen Arbeitsweg mit dem E-Bike. Sie prüft das Wetter für Hin- und Rückweg, sagt morgens, ob das Rad drankommt, und zählt Kilometer, Ersparnis gegenüber dem Auto und Kalorien.'
 client: Eigenes Projekt, nicht kommerziell
 industry: Mobilität / Alltag
 liveUrl: https://ono3589.github.io/rueckenwind/
@@ -23,7 +23,7 @@ aiUsage:
   description: 'ANNAHME: Mit Claude gebaut. Idee, Bewertungslogik und Gestaltung lagen bei mir.'
   models:
   - Claude
-challenge: Ich fahre mit dem E-Bike zur Arbeit, mit einem Bosch-Antrieb und der Purion-Bedienung, an der ich 2020 selbst mitgearbeitet habe. Jeden Morgen stellt sich dieselbe Frage: Passt das Wetter jetzt, und passt es auch am Abend auf dem Rückweg?
+challenge: 'Ich fahre mit dem E-Bike zur Arbeit, mit einem Bosch-Antrieb und der Purion-Bedienung, an der ich 2020 selbst mitgearbeitet habe. Jeden Morgen stellt sich dieselbe Frage: Passt das Wetter jetzt, und passt es auch am Abend auf dem Rückweg?'
 approach:
 - Einen Radwetter-Wert von 0 bis 100 entworfen, der Temperatur, Regenrisiko, Regenmenge, Wind und Böen für Hin- und Rückweg getrennt bewertet
 - Drei Profile angelegt (Entspannt, Ausgewogen, Hartgesotten), die sich bis auf jede Schwelle anpassen lassen
