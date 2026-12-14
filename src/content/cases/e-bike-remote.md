@@ -1,9 +1,9 @@
 ---
-title: E-Bike Remote
+title: 'Bosch E-Bike: ein Bedienkonzept, das in Serie ging'
 status: live
 aiVisible: true
 featured: false
-summary: Nutzertests und Konzeptoptimierung für die Fernbedienung eines E-Bike-Antriebs, damit Fahrer während der Fahrt sicher und intuitiv steuern.
+summary: Ich habe die Bedienung des Purion-Systems getestet und daraus ein Konzept entwickelt, das mit vielen Fernbedienungen und Displays funktioniert. Es ging in Serie und steckt bis heute in jedem Bosch E-Bike.
 client: Bosch
 industry: Mobilität / E-Bike
 role:
@@ -12,15 +12,22 @@ role:
 services:
 - Nutzertests
 - Prototyping
+- Bedienkonzept
 - Screendesign
-- Konzeptoptimierung
 tools:
 - Figma
-challenge: 'ANNAHME: Bedienelemente am Lenker müssen während der Fahrt blind und sicher funktionieren.'
+- Makey Makey
+challenge: Bosch baute ein neues Portfolio an Bediencomputern für E-Bikes auf, und unser Team sollte das E-Bike-Team dabei unterstützen. Das erste System war Purion, eine Fernbedienung am Lenker mit separatem Display. Unser Auftrag war, UI und Bedienung zu prüfen und zu testen.
 approach:
-- Prototyping des Fernbedienungskonzepts
-- Nutzertests mit den Prototypen
-- Screendesign für das optimierte Konzept
+- UI und Bedienung des Purion-Systems analysiert
+- Einen Prototyp aus Makey Makey und Laptop gebaut, um Fernbedienung und Display gemeinsam zu testen
+- Nutzertests mit dem Prototyp durchgeführt
+- Ein Bedienkonzept entwickelt, das mit vielen verschiedenen Fernbedienungen und Displays funktioniert
+- Das Screendesign für das Konzept gestaltet
+outcomes:
+- metric: Serienreife
+  value: Seriensystem
+  context: bis heute in jedem Bosch E-Bike
 cover:
   image: ../../assets/cases/e-bike-remote/remote-und-display.webp
   alt: 'Bosch E-Bike-Display mit Geschwindigkeitsanzeige, daneben die Fernbedienung für den Lenker.'
@@ -31,6 +38,6 @@ gallery:
 related:
 - measureon
 internalNote: |-
-  Von Onofrio gewünscht (2026-12-08). Quelle: odifranco.de.
-  ANNAHME: Zeitraum und Wirkung fehlen noch.
+  Quelle: odifranco.de, Onofrio im Case-Durchgang 2026-12-14 (Rolle UX Senior Designer und Prototyper bei Bosch, Purion, Serie bis heute).
+  ANNAHME: Zeitraum fehlt noch.
 ---
