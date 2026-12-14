@@ -2,7 +2,7 @@
  * Weitere Kupferstich-Elemente in derselben Technik wie der Oktopus (engraving.ts):
  * parallele Linien, deren Breite dem Licht folgt (Lambert, Exponent 1.4), Licht von links oben.
  * Alle Funktionen zeichnen in Gerätepixeln auf einen 2D-Kontext. Farbe kommt von außen (Token über CSS).
- * Kugel, Würfel, Kegel für die drei Säulen auf der Startseite (EtchSolid.astro).
+ * Kugel, Würfel, Pyramide für die drei Säulen auf der Startseite (EtchSolid.astro).
  * Die Körper sind echt räumlich: Stichlinien hängen am Körper, das Licht bleibt fest (links oben).
  * yaw dreht um die senkrechte Achse, pitch neigt den Blick von oben. Parameter t (0..1) flacht ab:
  * die Linien schwellen an, bis sie zur Fläche verschmelzen (Kreis, Quadrat, Dreieck).
@@ -100,54 +100,53 @@ export function sphere(c: Ctx, x: number, y: number, R: number, rings = 11, colo
 }
 
 /**
- * Kegel mit Mantellinien, die am Körper hängen: dreht er sich um seine Achse, wandern sie seitlich und
- * ändern mit dem festen Licht ihre Stärke. pitch = Blick von oben (Grundfläche als Ellipse), 0 = Seitenansicht, Dreieck.
+ * Pyramide mit quadratischer Grundfläche. Jede Seitenfläche aus Linien, die von der Spitze zur Grundkante laufen,
+ * Breite nach Licht. Ruhe: über Eck und leicht von oben gesehen; frontal und waagrecht gesehen bleibt ein Dreieck.
+ * b = halbe Kantenlänge der Grundfläche, h = Höhe.
  */
-export function cone(c: Ctx, x: number, y: number, r: number, h: number, color: string, t = 0, yaw = 0, pitch = Math.asin(0.32)) {
+export function pyramid(c: Ctx, x: number, y: number, b: number, h: number, color: string, t = 0, yaw = -Math.PI / 4, pitch = 0.33) {
   const rot = rotator(yaw, pitch);
-  const n = 52;
   const P = (v: V3): [number, number] => {
     const q = rot(v);
     return [x + q[0], y - q[1]];
   };
-  const apex = P([0, h / 2, 0]);
+  const A: V3 = [0, h / 2, 0];
+  const B: V3[] = [[-b, -h / 2, b], [b, -h / 2, b], [b, -h / 2, -b], [-b, -h / 2, -b]];
+  const n = 18;
   c.fillStyle = color;
   c.strokeStyle = color;
+  const vis: [number, number][][] = [];
   c.beginPath();
-  const len = Math.hypot(r, h);
-  for (let k = 0; k < n; k++) {
-    const f = (k / n) * Math.PI * 2;
-    const nn = rot([(h * Math.cos(f)) / len, r / len, (h * Math.sin(f)) / len]);
-    if (nn[2] <= 0.01) continue;
-    const base = P([r * Math.cos(f), -h / 2, r * Math.sin(f)]);
-    const sp = ((2 * Math.PI * r) / n) * Math.sqrt(nn[2]) + 1;
-    const w = mix(Math.max(0.35, ink(shade(nn), sp)), sp * 0.6, t);
-    seg(c, apex, base, 0, w);
+  for (let f = 0; f < 4; f++) {
+    const p0 = B[f];
+    const p1 = B[(f + 1) % 4];
+    // Normale aus dem Kreuzprodukt (p1 - p0) x (A - p0), nach außen
+    const u: V3 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+    const v: V3 = [A[0] - p0[0], A[1] - p0[1], A[2] - p0[2]];
+    let nn: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const l = Math.hypot(...nn);
+    nn = rot([nn[0] / l, nn[1] / l, nn[2] / l]);
+    if (nn[2] < 0.02) continue;
+    const a = P(A);
+    const q0 = P(p0);
+    const q1 = P(p1);
+    vis.push([a, q0, q1]);
+    const sp = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / n;
+    const w = mix(Math.max(0.3, ink(shade(nn), sp, 0.7)), sp * 0.6, t);
+    for (let k = 0; k < n; k++) {
+      const m = (k + 0.5) / n;
+      seg(c, a, [q0[0] + (q1[0] - q0[0]) * m, q0[1] + (q1[1] - q0[1]) * m], 0, w);
+    }
   }
   c.fill();
-  // Umriss: Mantelkanten zu den äußersten Punkten der Grundfläche, vordere Hälfte des Randes
-  const rim: [number, number][] = [];
-  for (let s = 0; s <= 96; s++) {
-    const f = (s / 96) * Math.PI * 2;
-    rim.push(P([r * Math.cos(f), -h / 2, r * Math.sin(f)]));
-  }
-  let li = 0, ri = 0;
-  rim.forEach((p, i) => {
-    if (p[0] < rim[li][0]) li = i;
-    if (p[0] > rim[ri][0]) ri = i;
-  });
-  // vorderer (unterer) Bogen von links nach rechts
-  const front: [number, number][] = [];
-  const by = rim.reduce((m, p) => m + p[1], 0) / rim.length;
-  for (const p of rim) if (p[1] >= by - 1e-6) front.push(p);
-  front.sort((a, b) => a[0] - b[0]);
-  c.lineWidth = Math.max(1, r * 0.015);
+  c.lineWidth = Math.max(1, b * 0.02);
   c.beginPath();
-  c.moveTo(rim[li][0], rim[li][1]);
-  c.lineTo(apex[0], apex[1]);
-  c.lineTo(rim[ri][0], rim[ri][1]);
-  for (let i = front.length - 1; i >= 0; i--) c.lineTo(front[i][0], front[i][1]);
-  c.closePath();
+  for (const q of vis) {
+    c.moveTo(q[0][0], q[0][1]);
+    c.lineTo(q[1][0], q[1][1]);
+    c.lineTo(q[2][0], q[2][1]);
+    c.closePath();
+  }
   c.stroke();
   if (t > 0.5) {
     c.globalAlpha = sstep(0.5, 1, t);

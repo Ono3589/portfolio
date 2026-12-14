@@ -1,14 +1,14 @@
 ---
 /**
  * Gestochener Körper (Kupferstich, gleiche Technik wie der Oktopus) für die drei Säulen:
- * Kugel = Design, Würfel = Strategie, Kegel = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
+ * Kugel = Design, Würfel = Strategie, Pyramide = AI. Räumliche Fassung von Kreis, Quadrat, Dreieck.
  * Beim Hover über die Säule dreht sich der Körper räumlich um seine senkrechte Achse und wird dabei flach
- * (Kugel→Kreis, Würfel→Quadrat, Kegel→Dreieck), am Ende färbt er sich Lime. Beim Verlassen dreht er zurück. Auf Geräten ohne Hover passiert das,
+ * (Kugel→Kreis, Würfel→Quadrat, Pyramide→Dreieck), am Ende färbt er sich Lime. Beim Verlassen dreht er zurück. Auf Geräten ohne Hover passiert das,
  * solange die Säule in der Bildmitte steht. Reduced Motion oder angehaltene Bewegung: Wechsel ohne Übergang.
  * Rein dekorativ (aria-hidden). Linien in Textfarbe, im dunklen Theme Lime.
  */
 interface Props {
-  kind: 'sphere' | 'cube' | 'cone';
+  kind: 'sphere' | 'cube' | 'pyramid';
   class?: string;
 }
 const { kind, class: cls = '' } = Astro.props;
@@ -22,7 +22,7 @@ const { kind, class: cls = '' } = Astro.props;
 </style>
 
 <script>
-  import { sphere, cube, cone } from '../lib/octopus/etch';
+  import { sphere, cube, pyramid } from '../lib/octopus/etch';
 
   const DUR = 1500;
   const sstep = (a: number, b: number, x: number) => {
@@ -61,7 +61,7 @@ const { kind, class: cls = '' } = Astro.props;
     if (k === 'sphere') sphere(m, w / 2, h / 2, mm * 0.42, 11, '#000', t, Math.PI * r, 0);
     else if (k === 'cube')
       cube(m, w / 2, h / 2 + mm * 0.04 * (1 - r), mm * 0.4, '#000', t, -Math.PI / 4 + 1.25 * Math.PI * r, Math.atan(1 / Math.SQRT2) * (1 - r));
-    else cone(m, w / 2, h / 2, mm * 0.36, mm * 0.74, '#000', t, Math.PI * r, Math.asin(0.32) * (1 - r));
+    else pyramid(m, w / 2, h / 2, mm * 0.31, mm * 0.72, '#000', t, -Math.PI / 4 + 1.25 * Math.PI * r, 0.33 * (1 - r));
     const c = cv.getContext('2d')!;
     const colorize = (color: string) => {
       const x = tint.getContext('2d')!;
