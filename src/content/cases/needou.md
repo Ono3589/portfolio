@@ -28,7 +28,6 @@ approach:
 - Mit Lovable und Claude gebaut und live gebracht
 related:
 - little-italy
-- home-organizer
 internalNote: |-
   Freigegeben von Onofrio. Quelle: Positionierungsdokument.
   ANNAHME: Link, Jahr und Wirkung fehlen noch; draft bis Link bestätigt.
