@@ -1,0 +1,19 @@
+---
+/**
+ * Statische Seite für das CMS im Build (/keystatic). Im Dev-Server übernimmt die Keystatic-Integration.
+ * Alle Unterpfade (/keystatic/...) zeigen per public/_redirects auf diese Seite, das Routing macht Keystatic im Browser.
+ */
+import Admin from './Admin';
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>CMS · Portfolio Onofrio</title>
+  </head>
+  <body>
+    <Admin client:only="react" />
+  </body>
+</html>

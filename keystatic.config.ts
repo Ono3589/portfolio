@@ -1,7 +1,7 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
 
 /**
- * CMS-Konfiguration (Keystatic). Admin im Dev-Server unter /keystatic.
+ * CMS-Konfiguration (Keystatic). Admin online und im Dev-Server unter /keystatic.
  * Alle Inhalte bleiben Dateien im Repo: Profil in src/data/profile.json, Cases in src/content/cases/*.md.
  * Englisch (unter /en/): Profiltexte in src/data/profile.en.json, Cases in src/content/cases-en/<gleicher-slug>.md.
  * Was im englischen Profil fehlt (Name, Links, Werdegang, Fotos, Empfehlungen), kommt aus dem deutschen.
@@ -142,8 +142,14 @@ const caseFields = (lang: 'de' | 'en') => ({
     }),
 });
 
+// Speicherort: online (Build) immer GitHub. Im Dev-Server lokal, außer PUBLIC_KEYSTATIC_STORAGE=github
+// (nur für die einmalige Einrichtung der GitHub-App über /keystatic/setup).
+// Die Pages Function lädt diese Datei ohne Vite, dort fehlt import.meta.env, also GitHub.
+const env = (import.meta as { env?: Record<string, string | boolean | undefined> }).env;
+const useGitHub = !env || env.PROD === true || env.PUBLIC_KEYSTATIC_STORAGE === 'github';
+
 export default config({
-  storage: { kind: 'local' },
+  storage: useGitHub ? { kind: 'github', repo: 'Ono3589/portfolio' } : { kind: 'local' },
   ui: {
     brand: { name: 'Portfolio Onofrio' },
     navigation: { Inhalte: ['profile', 'cases'], Englisch: ['profileEn', 'casesEn'], Rechtliches: ['legal'] },
