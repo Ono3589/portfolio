@@ -1,4 +1,5 @@
 {
+  "pageOne": 6,
   "title": "CX Design Lead",
   "intro": "Designer seit 2013, mit AI im Designprozess seit 2024. Davor Stationen bei Audi, Bosch und Instagrid.",
   "experience": [
@@ -6,12 +7,15 @@
       "period": "Sept. 2025 – heute",
       "company": "MANN+HUMMEL",
       "role": "CX Design Lead",
-      "points": []
+      "points": [
+        "Führung eines Teams aus drei internen und bis zu vier externen Mitarbeitenden",
+        "Verantwortung für Budgets bis 500.000 €"
+      ]
     },
     {
       "period": "Mai – Sept. 2025",
       "company": "Telefónica",
-      "role": "Senior UX",
+      "role": "Senior UX Designer",
       "points": []
     },
     {
@@ -35,18 +39,26 @@
       ]
     },
     {
-      "period": "Jan. 2017 – Aug. 2020",
+      "period": "Sept. 2018 – Aug. 2020",
       "company": "Bosch",
-      "role": "UX Manager",
+      "role": "UX-Projektleitung",
       "points": [
         "Konzept für Bosch-Lichtleiter-Technologie in Smartglasses, mit Bosch Sensortec",
-        "Validierung eines neuen E-Bike-Remote-Konzepts mit dem Bosch E-Bike Team",
-        "User Research zu digitalen Baustellen für den Grow Innovation Hub",
-        "Als Design-Thinking-Coach UX-Projekte der Bosch-IT angeleitet und Hunderte Mitarbeitende im nutzerzentrierten Arbeiten geschult"
+        "Neues E-Bike-Remote-Konzept mit dem Bosch E-Bike Team validiert",
+        "User Research zu digitalen Baustellen für den Grow Innovation Hub"
       ]
     },
     {
-      "period": "Jan. 2015 – Jan. 2017",
+      "period": "Jan. 2017 – Aug. 2018",
+      "company": "Bosch",
+      "role": "Design Thinking Coach",
+      "points": [
+        "UX-Projekte der Bosch-IT angeleitet, etwa das integrierte globale Projektmanagement (IGPM)",
+        "Hunderte Mitarbeitende im nutzerzentrierten Arbeiten geschult"
+      ]
+    },
+    {
+      "period": "Jan. 2015 – Dez. 2016",
       "company": "Audi",
       "role": "UX Designer",
       "points": [
@@ -128,5 +140,5 @@
       "level": "A1"
     }
   ],
-  "internalNote": "Quelle: Onofrios CV (PDF, Dez. 2026, englisch) plus LinkedIn. Offen bei Onofrio: Punkte zu MANN+HUMMEL (bewusst leer, nichts erfinden), Telefónica-Titel, Instagrid-Ende (Apr. 2025 laut LinkedIn), Audi-Ende (CV Jan. 2017, Seite 2016) und Titel (CV Senior UX Designer, Seite UX Designer), Bosch zwei Rollen. Private Angaben (Adresse, Telefon, Geburtsdatum) stehen bewusst nicht in der öffentlichen PDF, nur per --private."
+  "internalNote": "Quelle: Onofrios CV (PDF, Dez. 2026) plus LinkedIn. Von Onofrio bestätigt 2026-12-17: M+H Team 3 intern + bis 4 extern, Budget bis 500 k€; Telefónica Senior UX Designer; Audi bis 31.12.2016 (am Ende Mid-Level UX Designer); Instagrid bis Apr. 2025; Bosch-Rollen getrennt. Start UX-Projektleitung Sept. 2018 abgeleitet (Coach endete Aug. 2018). Bereich 'Filtration' bewusst nicht genannt. Private Angaben nur per --private."
 }
