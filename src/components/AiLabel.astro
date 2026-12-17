@@ -4,11 +4,13 @@
  * caption: in der figcaption der Case-Seite, mit dem aiLabel-Text.
  * chip: Label über dem Cover der Case-Karte. Visuell sichtbar, für Screenreader am Kartenende angesagt.
  */
-interface Props { text?: string; variant?: 'caption' | 'chip' }
-const { text, variant = 'caption' } = Astro.props;
+import { t, type Lang } from '../i18n/ui';
+interface Props { text?: string; variant?: 'caption' | 'chip'; lang?: Lang }
+const { text, variant = 'caption', lang = 'de' } = Astro.props;
+const s = t(lang);
 ---
 {variant === 'chip' ? (
-  <span aria-hidden="true" class="absolute bottom-3 left-3 rounded-full border border-line bg-ink px-2.5 py-1 text-xs text-paper">Bild mit AI generiert</span>
+  <span aria-hidden="true" class="absolute bottom-3 left-3 rounded-full border border-line bg-ink px-2.5 py-1 text-xs text-paper">{s.aiChip}</span>
 ) : (
-  <span><span class="font-medium text-paper">AI-generiert:</span> {text}</span>
+  <span><span class="font-medium text-paper">{s.aiGenerated}</span> {text}</span>
 )}

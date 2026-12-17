@@ -1,4 +1,4 @@
-import { defineCollection, reference } from 'astro:content';
+import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -9,9 +9,7 @@ import { z } from 'astro/zod';
  * Gepflegt wird im CMS (keystatic.config.ts). Beide Schemas müssen dieselben Felder kennen.
  * Leere Felder schreibt das CMS als null, deshalb sind optionale Felder nullish.
  */
-const cases = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/cases' }),
-  schema: ({ image }) => z.object({
+const caseSchema = ({ image }: SchemaContext) => z.object({
     title: z.string(),
     summary: z.string().max(240),
     client: z.string(),
@@ -66,7 +64,21 @@ const cases = defineCollection({
     related: z.array(reference('cases')).default([]),
     /** Nur für die Pflege. Wird nie ausgegeben. */
     internalNote: z.string().nullish(),
-  }),
+  });
+
+const cases = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/cases' }),
+  schema: caseSchema,
 });
 
-export const collections = { cases };
+/**
+ * Englische Fassung der Cases (unter /en/cases/<slug>/). Gleiches Schema, gleicher Dateiname wie der deutsche Case.
+ * Die Feldwerte für role und aiUsage.level bleiben die deutschen Schlüssel, übersetzt wird bei der Ausgabe (src/i18n/ui.ts).
+ * Sichtbar nur, wenn der deutsche Case auch live ist; für AI nur, wenn beide aiVisible sind (src/lib/cases.ts).
+ */
+const casesEn = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/cases-en' }),
+  schema: caseSchema,
+});
+
+export const collections = { cases, casesEn };

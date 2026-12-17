@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
-import { profile } from '../data/profile';
+import { getProfile, profile } from '../data/profile';
+import type { Lang } from '../i18n/ui';
 
 /**
  * Porträts aus dem Profil (Keystatic speichert Pfade wie "/src/assets/portraits/x.jpg").
@@ -11,8 +12,8 @@ const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/portrait
 export type PortraitSlot = keyof typeof profile.portraits;
 export type Portrait = { src: ImageMetadata; alt: string; position: string };
 
-export function getPortrait(slot: PortraitSlot): Portrait | undefined {
-  const p = profile.portraits?.[slot];
+export function getPortrait(slot: PortraitSlot, lang: Lang = 'de'): Portrait | undefined {
+  const p = getProfile(lang).portraits?.[slot];
   if (!p?.image) return undefined;
   const key = p.image.startsWith('/') ? p.image : `/${p.image}`;
   const mod = files[key];
@@ -30,10 +31,11 @@ export async function portraitUrl(slot: PortraitSlot, site: URL): Promise<string
 }
 
 /** Porträts für maschinenlesbare Ausgaben: öffentliche URL statt Repo-Pfad. */
-export async function publicPortraits(site: URL) {
-  const slots = Object.keys(profile.portraits ?? {}) as PortraitSlot[];
+export async function publicPortraits(site: URL, lang: Lang = 'de') {
+  const p = getProfile(lang);
+  const slots = Object.keys(p.portraits ?? {}) as PortraitSlot[];
   const entries = await Promise.all(
-    slots.map(async (slot) => [slot, { url: await portraitUrl(slot, site), alt: profile.portraits[slot].alt }] as const),
+    slots.map(async (slot) => [slot, { url: await portraitUrl(slot, site), alt: p.portraits[slot].alt }] as const),
   );
   return Object.fromEntries(entries.filter(([, v]) => v.url));
 }

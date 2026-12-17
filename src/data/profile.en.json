@@ -1,0 +1,76 @@
+{
+  "location": "Germany",
+  "roles": [
+    "Designer",
+    "Strategist",
+    "AI Early Adopter"
+  ],
+  "heroPrefix": "I design",
+  "heroWords": [
+    "products",
+    "design systems",
+    "AI workflows"
+  ],
+  "heroSubline": "Three disciplines, one way of working. 13 years of UX, based near Stuttgart.",
+  "headline": "More than ten years of design. A strategic mind. AI in practice.",
+  "summary": "CX Design Lead at MANN+HUMMEL and designer since 2013. I combine design, strategy and AI to build products that make a difference, for Audi, Bosch, Instagrid and MANN+HUMMEL.",
+  "pillars": [
+    {
+      "key": "design",
+      "title": "Designer",
+      "text": "Interaction and UX design since 2013: intuitive products, interfaces and design systems, from smartphone apps to car infotainment.",
+      "skills": [
+        "UX/UI Design",
+        "Interaction Design",
+        "Design Systems",
+        "User Research",
+        "Prototyping"
+      ]
+    },
+    {
+      "key": "strategy",
+      "title": "Strategist",
+      "text": "Design thinking and strategy coach for organizations and startups. I lead design teams by serving them, not by controlling them.",
+      "skills": [
+        "Design Thinking",
+        "Product Strategy",
+        "Design Leadership",
+        "Workshops",
+        "Startup Coaching"
+      ]
+    },
+    {
+      "key": "ai",
+      "title": "AI Early Adopter",
+      "text": "Using AI hands-on since 2024, at MANN+HUMMEL and in my own projects with Claude and Lovable. AI as both tool and material, from generative workflows to agentic prototypes.",
+      "skills": [
+        "AI Prototyping",
+        "Claude",
+        "Lovable",
+        "Prompt & Agent Design",
+        "AI Workflows"
+      ]
+    }
+  ],
+  "leadership": [
+    {
+      "title": "I lead",
+      "text": "by serving the team, not by controlling it. I trust people to do their best work without micromanagement, and I create room for autonomy and growth."
+    },
+    {
+      "title": "I believe",
+      "text": "in evidence-based design. Nothing in a digital product is final. Design keeps evolving with real data and the needs of its users."
+    },
+    {
+      "title": "My style",
+      "text": "is a balance of structure and improvisation: clear direction with room to adapt. The goal is to bring out the best in every person and make good work possible."
+    }
+  ],
+  "availability": "Open to new roles and conversations",
+  "portraitAlts": {
+    "profile": "Onofrio Di Franco laughing into the camera, leaning against a concrete wall, in a dark red T-shirt.",
+    "career": "Onofrio Di Franco wearing a beanie, sitting on a metal staircase in an industrial building, hands folded, smiling.",
+    "contact": "Onofrio Di Franco sitting relaxed on a wooden bench in front of a glass railing in a bright industrial hall."
+  },
+  "internalNote": "Englische Fassung des Profils. Alles, was hier fehlt (Name, Links, Werdegang, Porträts, Empfehlungen), kommt aus dem deutschen Profil. Werdegang: Zeiträume werden automatisch übersetzt (seit → since), Rollen sind schon englisch. Sprachen werden aus dem deutschen Profil übersetzt (src/data/profile.ts)."
+}

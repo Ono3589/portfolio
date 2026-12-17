@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import OctoStill from '../components/OctoStill.astro';
+import { localePath, t, type Lang } from '../i18n/ui';
+
+/** 404, auf Deutsch (/404.html) und auf Englisch (/en/404.html; Cloudflare Pages nimmt die nächstgelegene 404.html). */
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const lp = (p: string) => localePath(lang, p);
+---
+<Base lang={lang} title={s.notFoundTitle} description={s.notFoundDesc}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="mx-auto grid min-h-[80svh] max-w-7xl items-center gap-12 px-6 pb-24 pt-36 md:grid-cols-[1.1fr_1fr]">
+    <div>
+      <p class="text-sm text-mute">{s.notFoundCode}</p>
+      <h1 class="mt-4 font-display text-5xl font-semibold leading-none tracking-tight md:text-7xl">{s.notFoundH1}</h1>
+      <p class="mt-8 max-w-md text-lg text-paper/75">{s.notFoundText}</p>
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a href={lp('/')} class="inline-flex min-h-11 items-center rounded-full bg-lime px-6 font-medium text-on-lime transition-colors hover:bg-paper hover:text-ink">{s.notFoundHome}</a>
+        <a href={lp('/#frag')} class="inline-flex min-h-11 items-center rounded-full border border-line px-6 transition-colors hover:border-paper">{s.heroAsk}</a>
+      </p>
+    </div>
+    <OctoStill class="mx-auto w-full max-w-md" params={{ len: 0.4, tot: 540, rot: -0.75 * Math.PI, disk: 0.62 }} />
+  </section>
+</Base>

@@ -3,6 +3,8 @@ import { collection, config, fields, singleton } from '@keystatic/core';
 /**
  * CMS-Konfiguration (Keystatic). Admin im Dev-Server unter /keystatic.
  * Alle Inhalte bleiben Dateien im Repo: Profil in src/data/profile.json, Cases in src/content/cases/*.md.
+ * Englisch (unter /en/): Profiltexte in src/data/profile.en.json, Cases in src/content/cases-en/<gleicher-slug>.md.
+ * Was im englischen Profil fehlt (Name, Links, Werdegang, Fotos, Empfehlungen), kommt aus dem deutschen.
  * Neue Felder immer hier UND im Zod-Schema in src/content.config.ts ergänzen.
  * Neuer Inhaltstyp: neue collection() hier plus defineCollection() dort.
  */
@@ -33,11 +35,118 @@ const portrait = (label: string, description: string) =>
     { label, description },
   );
 
+// Case-Felder, gleich für Deutsch und Englisch (Zod-Schema: caseSchema in src/content.config.ts)
+const caseFields = (lang: 'de' | 'en') => ({
+    title: fields.slug({
+      name: { label: 'Titel' },
+      slug: {
+        label: 'Adresse',
+        description:
+          lang === 'en'
+            ? 'Muss genau so heißen wie beim deutschen Case, sonst erscheint die Übersetzung nicht. URL: /en/cases/<adresse>/'
+            : 'Teil der URL: /cases/<adresse>/',
+      },
+    }),
+    status: fields.select({
+      label: 'Status',
+      description:
+        lang === 'en'
+          ? 'Entwurf ist nur lokal sichtbar. Live erscheint nur, wenn auch der deutsche Case live ist.'
+          : 'Entwurf ist nur lokal sichtbar',
+      options: [
+        { label: 'Entwurf', value: 'draft' },
+        { label: 'Live', value: 'live' },
+      ],
+      defaultValue: 'draft',
+    }),
+    aiVisible: fields.checkbox({
+      label: 'Für AI sichtbar',
+      description:
+        lang === 'en'
+          ? 'Nimmt den Case in /en/llms.txt, die JSON-Endpunkte und den Chat auf. Gilt nur, wenn der deutsche Case auch freigegeben ist.'
+          : 'Nimmt den Case in llms.txt, die JSON-Endpunkte und den Chat auf',
+      defaultValue: true,
+    }),
+    featured: fields.checkbox({ label: 'Hervorheben', description: 'Steht oben in der Liste', defaultValue: false }),
+    summary: fields.text({ label: 'Kurzbeschreibung', multiline: true, validation: { length: { min: 1, max: 240 } } }),
+    client: fields.text({ label: 'Kunde' }),
+    industry: fields.text({ label: 'Branche' }),
+    year: fields.integer({ label: 'Jahr' }),
+    period: fields.text({ label: 'Zeitraum', description: 'Statt Jahr, z. B. "2023 – 2025"' }),
+    liveUrl: fields.url({ label: 'Live-Link' }),
+    role: fields.multiselect({
+      label: 'Rolle',
+      options: [
+        { label: 'Design', value: 'Design' },
+        { label: 'Strategie', value: 'Strategie' },
+        { label: 'AI', value: 'AI' },
+      ],
+    }),
+    services: list('Leistungen', 'Leistung'),
+    tools: list('Werkzeuge', 'Werkzeug'),
+    aiUsage: fields.object(
+      {
+        level: fields.select({
+          label: 'Anteil',
+          options: [
+            { label: 'keine', value: 'keine' },
+            { label: 'unterstützend', value: 'unterstützend' },
+            { label: 'zentral', value: 'zentral' },
+          ],
+          defaultValue: 'keine',
+        }),
+        description: fields.text({ label: 'Beschreibung', multiline: true }),
+        models: list('Modelle', 'Modell'),
+      },
+      { label: 'AI-Einsatz', description: lang === 'en' ? 'Anteil bleibt deutsch (keine, unterstützend, zentral), die Seite übersetzt ihn.' : undefined },
+    ),
+    challenge: fields.text({ label: 'Herausforderung', multiline: true }),
+    approach: list('Vorgehen', 'Schritt'),
+    outcomes: fields.array(
+      fields.object({
+        metric: fields.text({ label: 'Kennzahl' }),
+        value: fields.text({ label: 'Wert' }),
+        context: fields.text({ label: 'Kontext' }),
+      }),
+      { label: 'Ergebnisse', itemLabel: (p) => `${p.fields.value.value} ${p.fields.metric.value}` },
+    ),
+    cover: fields.object(
+      {
+        image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/' }),
+        alt: fields.text({ label: 'Alt-Text', description: 'Was ist zu sehen? Kurz und sachlich, für Screenreader.' }),
+        aiLabel: fields.text({
+          label: 'AI-Kennzeichnung',
+          description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“ (davor steht automatisch „AI-generiert:“). Leer lassen bei echten Fotos und Screenshots.',
+        }),
+      },
+      { label: 'Titelbild', description: 'Erscheint auf der Case-Karte und oben auf der Case-Seite' },
+    ),
+    gallery: fields.array(
+      fields.object({
+        image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/', validation: { isRequired: true } }),
+        alt: fields.text({ label: 'Alt-Text', validation: { length: { min: 10 } } }),
+        caption: fields.text({ label: 'Bildunterschrift' }),
+        aiLabel: fields.text({
+          label: 'AI-Kennzeichnung',
+          description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“ (davor steht automatisch „AI-generiert:“). Leer lassen bei echten Fotos und Screenshots.',
+        }),
+      }),
+      { label: 'Bildstrecke', itemLabel: (p) => p.fields.caption.value || p.fields.alt.value || 'Bild' },
+    ),
+    related: fields.multiRelationship({ label: 'Verwandte Cases', collection: lang === 'en' ? 'casesEn' : 'cases' }),
+    internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
+    content: fields.markdoc({
+      label: 'Freitext',
+      extension: 'md',
+      description: 'Ergänzt Herausforderung und Vorgehen, z. B. Gestaltung, AI im Prozess, Wirkung, Learnings',
+    }),
+});
+
 export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'Portfolio Onofrio' },
-    navigation: { Inhalte: ['profile', 'cases'], Rechtliches: ['legal'] },
+    navigation: { Inhalte: ['profile', 'cases'], Englisch: ['profileEn', 'casesEn'], Rechtliches: ['legal'] },
   },
   singletons: {
     profile: singleton({
@@ -144,6 +253,54 @@ export default config({
         internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
       },
     }),
+    profileEn: singleton({
+      label: 'Profil (Englisch)',
+      path: 'src/data/profile.en',
+      format: { data: 'json' },
+      schema: {
+        location: fields.text({ label: 'Location', description: 'z. B. "Germany"' }),
+        roles: list('Roles', 'Role'),
+        heroPrefix: fields.text({ label: 'Hero: Anfang der Headline', description: 'z. B. "I design"' }),
+        heroWords: list('Hero: wechselnde Wörter', 'Wort'),
+        heroSubline: fields.text({ label: 'Hero: Unterzeile' }),
+        headline: fields.text({ label: 'Profil: Überschrift' }),
+        summary: fields.text({ label: 'Kurzbio', multiline: true, description: 'Erscheint im Hero, in /en/llms.txt und in JSON-LD' }),
+        pillars: fields.array(
+          fields.object({
+            key: fields.select({
+              label: 'Säule',
+              options: [
+                { label: 'Design', value: 'design' },
+                { label: 'Strategie', value: 'strategy' },
+                { label: 'AI', value: 'ai' },
+              ],
+              defaultValue: 'design',
+            }),
+            title: fields.text({ label: 'Titel' }),
+            text: fields.text({ label: 'Text', multiline: true }),
+            skills: list('Schwerpunkte', 'Schwerpunkt'),
+          }),
+          { label: 'Drei Säulen', itemLabel: (p) => p.fields.title.value },
+        ),
+        leadership: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Satzanfang', description: 'z. B. "I lead"' }),
+            text: fields.text({ label: 'Fortsetzung', multiline: true }),
+          }),
+          { label: 'How I lead teams', itemLabel: (p) => p.fields.title.value },
+        ),
+        availability: fields.text({ label: 'Verfügbarkeit', description: 'z. B. "Open to new roles and conversations"' }),
+        portraitAlts: fields.object(
+          {
+            profile: fields.text({ label: 'Alt-Text Porträt beim Profil' }),
+            career: fields.text({ label: 'Alt-Text Porträt beim Werdegang' }),
+            contact: fields.text({ label: 'Alt-Text Porträt beim Kontakt' }),
+          },
+          { label: 'Porträts', description: 'Nur die Alt-Texte. Die Fotos kommen aus dem deutschen Profil.' },
+        ),
+        internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
+      },
+    }),
     legal: singleton({
       label: 'Impressum und Datenschutz',
       path: 'src/data/legal',
@@ -172,99 +329,16 @@ export default config({
       format: { contentField: 'content' },
       entryLayout: 'content',
       columns: ['title', 'status'],
-      schema: {
-        title: fields.slug({
-          name: { label: 'Titel' },
-          slug: { label: 'Adresse', description: 'Teil der URL: /cases/<adresse>/' },
-        }),
-        status: fields.select({
-          label: 'Status',
-          description: 'Entwurf ist nur lokal sichtbar',
-          options: [
-            { label: 'Entwurf', value: 'draft' },
-            { label: 'Live', value: 'live' },
-          ],
-          defaultValue: 'draft',
-        }),
-        aiVisible: fields.checkbox({
-          label: 'Für KI sichtbar',
-          description: 'Nimmt den Case in llms.txt, die JSON-Endpunkte und den Chat auf',
-          defaultValue: true,
-        }),
-        featured: fields.checkbox({ label: 'Hervorheben', description: 'Steht oben in der Liste', defaultValue: false }),
-        summary: fields.text({ label: 'Kurzbeschreibung', multiline: true, validation: { length: { min: 1, max: 240 } } }),
-        client: fields.text({ label: 'Kunde' }),
-        industry: fields.text({ label: 'Branche' }),
-        year: fields.integer({ label: 'Jahr' }),
-        period: fields.text({ label: 'Zeitraum', description: 'Statt Jahr, z. B. "2023 – 2025"' }),
-        liveUrl: fields.url({ label: 'Live-Link' }),
-        role: fields.multiselect({
-          label: 'Rolle',
-          options: [
-            { label: 'Design', value: 'Design' },
-            { label: 'Strategie', value: 'Strategie' },
-            { label: 'AI', value: 'AI' },
-          ],
-        }),
-        services: list('Leistungen', 'Leistung'),
-        tools: list('Werkzeuge', 'Werkzeug'),
-        aiUsage: fields.object(
-          {
-            level: fields.select({
-              label: 'Anteil',
-              options: [
-                { label: 'keine', value: 'keine' },
-                { label: 'unterstützend', value: 'unterstützend' },
-                { label: 'zentral', value: 'zentral' },
-              ],
-              defaultValue: 'keine',
-            }),
-            description: fields.text({ label: 'Beschreibung', multiline: true }),
-            models: list('Modelle', 'Modell'),
-          },
-          { label: 'KI-Einsatz' },
-        ),
-        challenge: fields.text({ label: 'Herausforderung', multiline: true }),
-        approach: list('Vorgehen', 'Schritt'),
-        outcomes: fields.array(
-          fields.object({
-            metric: fields.text({ label: 'Kennzahl' }),
-            value: fields.text({ label: 'Wert' }),
-            context: fields.text({ label: 'Kontext' }),
-          }),
-          { label: 'Ergebnisse', itemLabel: (p) => `${p.fields.value.value} ${p.fields.metric.value}` },
-        ),
-        cover: fields.object(
-          {
-            image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/' }),
-            alt: fields.text({ label: 'Alt-Text', description: 'Was ist zu sehen? Kurz und sachlich, für Screenreader.' }),
-            aiLabel: fields.text({
-              label: 'AI-Kennzeichnung',
-              description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“ (davor steht automatisch „AI-generiert:“). Leer lassen bei echten Fotos und Screenshots.',
-            }),
-          },
-          { label: 'Titelbild', description: 'Erscheint auf der Case-Karte und oben auf der Case-Seite' },
-        ),
-        gallery: fields.array(
-          fields.object({
-            image: fields.image({ label: 'Bild', directory: 'src/assets/cases', publicPath: '../../assets/cases/', validation: { isRequired: true } }),
-            alt: fields.text({ label: 'Alt-Text', validation: { length: { min: 10 } } }),
-            caption: fields.text({ label: 'Bildunterschrift' }),
-            aiLabel: fields.text({
-              label: 'AI-Kennzeichnung',
-              description: 'Pflicht, wenn das Bild ganz oder teilweise mit AI generiert ist. Erscheint sichtbar am Bild, z. B. „Ladenszene, erstellt mit Runway. Screenshot echt.“ (davor steht automatisch „AI-generiert:“). Leer lassen bei echten Fotos und Screenshots.',
-            }),
-          }),
-          { label: 'Bildstrecke', itemLabel: (p) => p.fields.caption.value || p.fields.alt.value || 'Bild' },
-        ),
-        related: fields.multiRelationship({ label: 'Verwandte Cases', collection: 'cases' }),
-        internalNote: fields.text({ label: 'Interne Notiz', multiline: true, description: 'Nur für die Pflege. Wird nie veröffentlicht.' }),
-        content: fields.markdoc({
-          label: 'Freitext',
-          extension: 'md',
-          description: 'Ergänzt Herausforderung und Vorgehen, z. B. Gestaltung, AI im Prozess, Wirkung, Learnings',
-        }),
-      },
+      schema: caseFields('de'),
+    }),
+    casesEn: collection({
+      label: 'Case Studies (Englisch)',
+      slugField: 'title',
+      path: 'src/content/cases-en/*',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'status'],
+      schema: caseFields('en'),
     }),
   },
 });

@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { getPortrait, type PortraitSlot } from '../lib/portraits';
+import type { Lang } from '../i18n/ui';
 
 interface Props {
   slot: PortraitSlot;
@@ -11,10 +12,11 @@ interface Props {
   loading?: 'lazy' | 'eager';
   /** false: eckig statt abgerundet */
   rounded?: boolean;
+  lang?: Lang;
 }
 
-const { slot, ratio, sizes, class: className = '', loading = 'lazy', rounded = true } = Astro.props;
-const p = getPortrait(slot);
+const { slot, ratio, sizes, class: className = '', loading = 'lazy', rounded = true, lang = 'de' } = Astro.props;
+const p = getPortrait(slot, lang);
 ---
 {p && (
   <figure class:list={['portrait overflow-hidden border border-line bg-ink-2', rounded && 'rounded-3xl', className]} style={`aspect-ratio:${ratio}`}>

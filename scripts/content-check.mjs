@@ -15,6 +15,9 @@ import { join, basename, extname } from 'node:path';
 const CFG = {
   profile: 'src/data/profile.json',
   casesDir: 'src/content/cases',
+  // Englische Fassung (unter /en/): gleiche Regeln, plus Abgleich mit dem deutschen Original
+  profileEn: 'src/data/profile.en.json',
+  casesDirEn: 'src/content/cases-en',
   uiDirs: ['src/components', 'src/pages', 'src/layouts'],
   template: 'docs/case-study-vorlage.md',
   maxSummary: 240,
@@ -48,11 +51,12 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]/u;
 // §2 Schreibweisen
 const SPELLING = [
   { re: /\bDesign-Systems?\b|\bDesignsystems?\b/, fix: 'Design System' },
-  { re: /\bWeb ?[Aa]pps?\b|\bWebapps?\b/, fix: 'Web-App' },
+  { re: /\bWeb ?[Aa]pps?\b|\bWebapps?\b/, fix: 'Web-App', de: true },
   { re: /Mann\s*\+\s*Hummel|MANN\s+\+\s+HUMMEL|Mann\+Hummel/, fix: 'MANN+HUMMEL' },
   { re: /\bUser Experience Design\b/, fix: 'UX Design (einheitlich)' },
-  { re: /\bE-?mail\b(?!-)/, fix: 'E-Mail' },
+  { re: /\bE-?mail\b(?!-)/, fix: 'E-Mail', de: true },
   { re: /\bKI\b|\bKI-\w+/, fix: 'AI (nie KI, CONTENT.md §2)' },
+  { re: /\bA\.I\.|\bArtificial Intelligence\b/, fix: 'AI' },
 ];
 const WORDNUM = { zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, dreizehn: 13, vierzehn: 14, fünfzehn: 15 };
 
@@ -97,7 +101,7 @@ function strings(obj, path = '', out = [], skip = []) {
 const short = (s, n = 90) => { const t = String(s).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 
 // ---------- Textregeln (für jeden sichtbaren String) ----------
-function textRules(text, where, { live, prose, kind }) {
+function textRules(text, where, { live, prose, kind, lang = 'de' }) {
   for (const f of FORBIDDEN) if (f.re.test(text)) add('blocker', '§0 Verboten', where, f.msg, 'Entfernen.');
 
   for (const m of MARKERS) if (m.test(text)) {
@@ -111,10 +115,10 @@ function textRules(text, where, { live, prose, kind }) {
   if (prose && /\s[—–]\s.+\s[—–]\s/.test(text)) add('hint', '§3 Ton', where, 'Gedankenstrich-Einschub als Stilmittel.', 'In zwei Sätze teilen oder Komma.');
 
   // §2 Stimme
-  const sie = text.match(/(?<=[a-zäöüß0-9,;:]\s)(Sie|Ihnen|Ihre?[nmrs]?)\b/);
+  const sie = lang === 'en' ? null : text.match(/(?<=[a-zäöüß0-9,;:]\s)(Sie|Ihnen|Ihre?[nmrs]?)\b/);
   if (sie) add(prose ? 'blocker' : 'hint', '§2 Du-Ansprache', where, `Sie-Ansprache „${sie[0]}“`, 'Du-Form verwenden.');
   if (kind === 'case' && /\bOnofrios?\b/.test(text)) add('hint', '§2 Ich-Form', where, `Dritte Person: „${short(text)}“`, '„ich“ statt „Onofrio“.');
-  for (const s of SPELLING) { const m = text.match(s.re); if (m) add('hint', '§2 Schreibweise', where, `„${m[0]}“`, `Einheitlich: ${s.fix}`); }
+  for (const s of SPELLING) { if (lang === 'en' && s.de) continue; const m = text.match(s.re); if (m) add('hint', '§2 Schreibweise', where, `„${m[0]}“`, `Einheitlich: ${s.fix}`); }
 
   // §4 Verständlichkeit
   if (prose) for (const sent of text.split(/(?<=[.!?])\s+/)) {
@@ -137,14 +141,14 @@ function textRules(text, where, { live, prose, kind }) {
 }
 
 // ---------- Profil ----------
-async function checkProfile(parseYaml, ctx) {
-  if (!existsSync(CFG.profile)) { add('hint', '—', CFG.profile, 'Profil nicht gefunden.'); return null; }
-  const raw = readFileSync(CFG.profile, 'utf8');
+async function checkProfile(parseYaml, ctx, file = CFG.profile) {
+  if (!existsSync(file)) { add('hint', '—', file, 'Profil nicht gefunden.'); return null; }
+  const raw = readFileSync(file, 'utf8');
   const p = JSON.parse(raw);
   for (const { path, text } of strings(p, '', [], CFG.profileSkip)) {
-    const where = `${CFG.profile}:${lineOf(raw, text)} (${path})`;
+    const where = `${file}:${lineOf(raw, text)} (${path})`;
     const prose = /summary|headline|subline|text|availability/i.test(path);
-    textRules(text, where, { live: true, prose, kind: 'profile' });
+    textRules(text, where, { live: true, prose, kind: 'profile', lang: file === CFG.profileEn ? 'en' : 'de' });
     ctx.allText.push({ where, text });
   }
   // §5 Werdegang
@@ -164,13 +168,14 @@ function splitFrontmatter(txt) {
   return m ? { fm: m[1], body: m[2] } : { fm: '', body: txt };
 }
 
-async function checkCases(parseYaml, profile, ctx) {
-  if (!existsSync(CFG.casesDir)) return;
-  const files = readdirSync(CFG.casesDir).filter((f) => ['.md', '.mdx', '.mdoc'].includes(extname(f)));
+async function checkCases(parseYaml, profile, ctx, dir = CFG.casesDir) {
+  if (!existsSync(dir)) return {};
+  const lang = dir === CFG.casesDirEn ? 'en' : 'de';
+  const files = readdirSync(dir).filter((f) => ['.md', '.mdx', '.mdoc'].includes(extname(f)));
   const all = {};
   for (const f of files) {
     const slug = basename(f, extname(f));
-    const file = join(CFG.casesDir, f);
+    const file = join(dir, f);
     const raw = readFileSync(file, 'utf8');
     const { fm, body } = splitFrontmatter(raw);
     let d;
@@ -233,13 +238,13 @@ async function checkCases(parseYaml, profile, ctx) {
     const proseFields = /summary|challenge|description|approach|context|^body$/;
     for (const { path, text } of visible) {
       const where = at(text, path);
-      textRules(text, where, { live, prose: proseFields.test(path), kind: 'case' });
+      textRules(text, where, { live, prose: proseFields.test(path), kind: 'case', lang });
       if (live) ctx.allText.push({ where, text });
     }
     const bodyText = body.replace(/<!--[\s\S]*?-->/g, '').trim();
     if (bodyText) {
       const offset = raw.split('\n').length - body.split('\n').length;
-      bodyText.split('\n').forEach((line, i) => { if (line.trim()) { textRules(line, `${file}:${offset + i + 1} (Text)`, { live, prose: true, kind: 'case' }); if (live) ctx.allText.push({ where: file, text: line }); } });
+      bodyText.split('\n').forEach((line, i) => { if (line.trim()) { textRules(line, `${file}:${offset + i + 1} (Text)`, { live, prose: true, kind: 'case', lang }); if (live) ctx.allText.push({ where: file, text: line }); } });
     }
   }
 
@@ -247,7 +252,29 @@ async function checkCases(parseYaml, profile, ctx) {
   if (!ONLY) {
     const roles = new Set(Object.values(all).filter((c) => c.d.status === 'live' && c.d.featured).flatMap((c) => c.d.role ?? []));
     const miss = ['Design', 'Strategie', 'AI'].filter((r) => !roles.has(r));
-    if (miss.length) add('hint', '§6 Positionierung', CFG.casesDir, `Keine live+featured Case deckt ab: ${miss.join(', ')}.`, 'Einen passenden Case featuren.');
+    if (miss.length) add('hint', '§6 Positionierung', dir, `Keine live+featured Case deckt ab: ${miss.join(', ')}.`, 'Einen passenden Case featuren.');
+  }
+  return all;
+}
+
+// ---------- Englische Fassung gegen das deutsche Original ----------
+function checkTranslations(de, en) {
+  for (const [slug, { file, d }] of Object.entries(en)) {
+    if (ONLY && !ONLY.includes(slug)) continue;
+    const orig = de[slug];
+    if (!orig) { add('blocker', '§7 Übersetzung', file, `Kein deutscher Case „${slug}“. Die englische Fassung braucht denselben Dateinamen.`, 'Datei umbenennen oder löschen.'); continue; }
+    if (d.status === 'live' && orig.d.status !== 'live') add('hint', '§7 Übersetzung', file, 'Englisch ist live, der deutsche Case nicht. Die Seite zeigt die Übersetzung erst, wenn das Original live ist.');
+    if (d.aiVisible !== false && orig.d.aiVisible === false) add('hint', '§7 Übersetzung', file, 'Deutsch ist für AI gesperrt, die Übersetzung bleibt deshalb auch gesperrt.', 'aiVisible: false auch hier setzen, damit es eindeutig ist.');
+    // Fakten, die in beiden Sprachen gleich sein müssen
+    for (const k of ['year', 'liveUrl', 'featured']) if ((d[k] ?? null) !== (orig.d[k] ?? null)) add('hint', '§7 Übersetzung', file, `${k} weicht vom Original ab: „${d[k] ?? ''}“ statt „${orig.d[k] ?? ''}“.`);
+    const imgs = (x) => [x.cover?.image, ...(x.gallery ?? []).map((g) => g.image)].filter(Boolean).join('|');
+    if (imgs(d) !== imgs(orig.d)) add('hint', '§7 Übersetzung', file, 'Bilder weichen vom deutschen Case ab.', 'Gleiche Bilder in gleicher Reihenfolge verwenden.');
+    const lbl = (x) => [x.cover, ...(x.gallery ?? [])].map((i) => Boolean(i?.aiLabel?.trim())).join();
+    if (lbl(d) !== lbl(orig.d)) add('blocker', '§4 AI-Bild', file, 'AI-Kennzeichnung der Bilder weicht vom deutschen Case ab.', 'Jedes Bild mit aiLabel im Original braucht auch hier ein aiLabel.');
+  }
+  for (const [slug, { d }] of Object.entries(de)) {
+    if (ONLY && !ONLY.includes(slug)) continue;
+    if (d.status === 'live' && !en[slug]) add('hint', '§7 Übersetzung', CFG.casesDirEn, `Live-Case „${slug}“ hat keine englische Fassung und fehlt unter /en/.`);
   }
 }
 
@@ -289,7 +316,10 @@ function crossChecks(ctx) {
 const parseYaml = await loadYaml();
 const ctx = { allText: [] };
 const profile = ONLY ? JSON.parse(readFileSync(CFG.profile, 'utf8')) : await checkProfile(parseYaml, ctx);
-await checkCases(parseYaml, profile, ctx);
+if (!ONLY && existsSync(CFG.profileEn)) await checkProfile(parseYaml, ctx, CFG.profileEn);
+const casesDe = await checkCases(parseYaml, profile, ctx);
+const casesEn = await checkCases(parseYaml, profile, ctx, CFG.casesDirEn);
+checkTranslations(casesDe, casesEn);
 if (!ONLY) { checkUi(ctx); crossChecks(ctx); }
 
 // Duplikate zusammenfassen
