@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { t, type Lang } from '../i18n/ui';
 
 /**
  * "Frag mein Portfolio": interaktive Konsole, die Fragen aus den strukturierten
@@ -20,13 +21,17 @@ export interface KnowledgeItem {
 
 interface Message { role: 'user' | 'bot'; text: string; href?: string; title?: string }
 
-const SUGGESTIONS = ['Wie setzt du KI ein?', 'Was machst du als Stratege?', 'Zeig mir ein Projekt', 'Wie erreiche ich dich?'];
-
 const normalize = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9äöüß ]/g, ' ');
 
+// Füllwörter beider Sprachen zählen nicht, sonst gewinnt "Wie ich Teams führe" jede "Wie …"-Frage
+const STOPWORDS = new Set([
+  'wie', 'was', 'wer', 'wo', 'ich', 'dich', 'dir', 'mich', 'mir', 'du', 'der', 'die', 'das', 'und', 'ein', 'eine', 'einen', 'kann', 'kannst', 'bist', 'hast', 'gibt', 'mit', 'fur', 'von',
+  'how', 'what', 'who', 'where', 'can', 'could', 'you', 'your', 'the', 'and', 'are', 'does', 'did', 'for', 'with', 'about', 'tell', 'use', 'using',
+]);
+
 function answer(q: string, knowledge: KnowledgeItem[]): KnowledgeItem | null {
-  const tokens = normalize(q).split(/\s+/).filter((t) => t.length > 2);
+  const tokens = normalize(q).split(/\s+/).filter((t) => (t.length > 2 || t === 'ai' || t === 'ki') && !STOPWORDS.has(t));
   let best: KnowledgeItem | null = null;
   let bestScore = 0;
   for (const k of knowledge) {
@@ -37,10 +42,9 @@ function answer(q: string, knowledge: KnowledgeItem[]): KnowledgeItem | null {
   return bestScore >= 2 ? best : null;
 }
 
-export default function PromptConsole({ knowledge }: { knowledge: KnowledgeItem[] }) {
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'bot', text: 'Hi. Ich kenne alle Projekte und Schwerpunkte dieses Portfolios. Was möchtest du wissen?' },
-  ]);
+export default function PromptConsole({ knowledge, lang = 'de' }: { knowledge: KnowledgeItem[]; lang?: Lang }) {
+  const s = t(lang).console;
+  const [messages, setMessages] = useState<Message[]>([{ role: 'bot', text: s.greeting }]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -62,7 +66,7 @@ export default function PromptConsole({ knowledge }: { knowledge: KnowledgeItem[
         ...m,
         hit
           ? { role: 'bot', text: hit.text, href: hit.href, title: hit.title }
-          : { role: 'bot', text: 'Dazu habe ich noch nichts Konkretes. Versuch es mit KI, Strategie, Design oder einem Projekt.' },
+          : { role: 'bot', text: s.fallback },
       ]);
     }, 550);
   };
@@ -70,10 +74,10 @@ export default function PromptConsole({ knowledge }: { knowledge: KnowledgeItem[
   return (
     <div className="overflow-hidden rounded-3xl border border-line bg-ink-2">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3 text-xs text-mute">
-        <span>Frag mein Portfolio</span>
+        <span>{s.title}</span>
       </div>
 
-      <div ref={listRef} className="h-80 space-y-4 overflow-y-auto p-5" role="log" aria-live="polite" aria-label="Verlauf" tabIndex={0}>
+      <div ref={listRef} className="h-80 space-y-4 overflow-y-auto p-5" role="log" aria-live="polite" aria-label={s.log} tabIndex={0}>
         <AnimatePresence initial={false}>
           {messages.map((m, idx) => (
             <motion.div
@@ -94,7 +98,7 @@ export default function PromptConsole({ knowledge }: { knowledge: KnowledgeItem[
                 <p className="leading-relaxed">{m.text}</p>
                 {m.href && (
                   <a href={m.href} className="mt-2 inline-block text-sm font-medium text-paper hover:text-mute">
-                    Mehr dazu →
+                    {s.more}
                   </a>
                 )}
               </div>
@@ -116,14 +120,14 @@ export default function PromptConsole({ knowledge }: { knowledge: KnowledgeItem[
       </div>
 
       <div className="flex flex-wrap gap-2 px-5 pb-3">
-        {SUGGESTIONS.map((s) => (
+        {s.suggestions.map((q) => (
           <button
-            key={s}
+            key={q}
             type="button"
-            onClick={() => ask(s)}
+            onClick={() => ask(q)}
             className="min-h-8 rounded-full border border-line px-3 py-1.5 text-xs text-mute transition hover:border-lime hover:text-paper"
           >
-            {s}
+            {q}
           </button>
         ))}
       </div>
@@ -132,17 +136,17 @@ export default function PromptConsole({ knowledge }: { knowledge: KnowledgeItem[
         onSubmit={(e) => { e.preventDefault(); ask(input); }}
         className="flex items-center gap-3 border-t border-line px-5 py-4"
       >
-        <label htmlFor="ask" className="shrink-0 text-xs text-mute">Deine Frage</label>
+        <label htmlFor="ask" className="shrink-0 text-xs text-mute">{s.label}</label>
         <input
           id="ask"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Frag etwas über Design, Strategie oder KI ..."
+          placeholder={s.placeholder}
           className="min-h-9 min-w-0 flex-1 rounded-md bg-transparent px-2 placeholder:text-mute"
           autoComplete="off"
         />
         <button type="submit" className="rounded-full bg-paper px-4 py-1.5 text-sm font-medium text-ink transition hover:bg-lime hover:text-on-lime">
-          Fragen
+          {s.submit}
         </button>
       </form>
     </div>

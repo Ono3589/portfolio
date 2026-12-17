@@ -1,23 +1,37 @@
 ---
 import { portraitUrl } from '../lib/portraits';
 import '../styles/global.css';
-import { profile } from '../data/profile';
+import { getProfile } from '../data/profile';
 import { personLd, websiteLd } from '../lib/structured-data';
 import OctoMark from '../components/OctoMark.tsx';
+import { LANGS, LOCALE, localePath, t, type Lang } from '../i18n/ui';
 
 interface Props {
   title?: string;
   description?: string;
   jsonLd?: object[];
+  lang?: Lang;
+  /**
+   * Dieselbe Seite in den Sprachen, die es gibt (Pfad ohne Domain), z. B. { de: '/cases/x/', en: '/en/cases/x/' }.
+   * Steuert hreflang und den Sprachumschalter. Fehlt eine Sprache, führt der Umschalter zur Startseite dieser Sprache.
+   */
+  alternates?: Partial<Record<Lang, string>>;
 }
-const { title, description = profile.summary, jsonLd = [] } = Astro.props;
+const { title, lang = 'de', jsonLd = [], alternates = {} } = Astro.props;
+const profile = getProfile(lang);
+const s = t(lang);
+const description = Astro.props.description ?? profile.summary;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.roles.join(' · ')}`;
 const canonical = new URL(Astro.url.pathname, site).href;
-const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site), ...jsonLd];
+const ld = [personLd(site, await portraitUrl('profile', site), lang), websiteLd(site, lang), ...jsonLd];
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const otherHref = alternates[other] ?? localePath(other, '/');
+const home = localePath(lang, '/');
+const hreflang = LANGS.filter((l) => alternates[l]).map((l) => ({ l, href: new URL(alternates[l]!, site).href }));
 ---
 <!doctype html>
-<html lang="de">
+<html lang={LOCALE[lang].html}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>
@@ -41,32 +55,36 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- Maschinenlesbare Einstiege für KI-Agenten -->
-    <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
-    <link rel="alternate" type="application/json" title="Profil (JSON)" href="/profile.json" />
+    {hreflang.length > 1 && hreflang.map(({ l, href }) => <link rel="alternate" hreflang={l} href={href} />)}
+    {hreflang.length > 1 && alternates.de && <link rel="alternate" hreflang="x-default" href={new URL(alternates.de, site).href} />}
+    <link rel="alternate" type="text/markdown" title="llms.txt" href={localePath(lang, '/llms.txt')} />
+    <link rel="alternate" type="application/json" title={s.profileJsonTitle} href={localePath(lang, '/profile.json')} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={LOCALE[lang].og} />
+    {hreflang.length > 1 && <meta property="og:locale:alternate" content={LOCALE[other].og} />}
     <meta name="theme-color" content="#f6f5f0" />
     {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
     <slot name="head" />
   </head>
   <body class="min-h-dvh overflow-x-hidden">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-lime focus:px-3 focus:py-2 focus:text-on-lime">Zum Inhalt springen</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-lime focus:px-3 focus:py-2 focus:text-on-lime">{s.skip}</a>
     <header class="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink">
-      <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 text-sm" aria-label="Hauptnavigation">
-        <a href="/" class="flex items-center gap-2.5 font-display text-base font-semibold tracking-tight"><OctoMark className="h-7 w-7" />{profile.givenName}</a>
+      <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 text-sm" aria-label={s.navLabel}>
+        <a href={home} class="flex items-center gap-2.5 font-display text-base font-semibold tracking-tight"><OctoMark className="h-7 w-7" />{profile.givenName}</a>
         <ul class="flex gap-4 text-paper/80 sm:gap-6">
-          <li class="hidden md:block"><a class="hover:text-paper" href="/#arbeit">Arbeit</a></li>
-          <li class="hidden md:block"><a class="hover:text-paper" href="/#profil">Profil</a></li>
-          <li class="hidden sm:block"><a class="hover:text-paper" href="/#frag">Frag mich</a></li>
-          <li><a class="hover:text-paper" href="/llms.txt" title="Für KI-Agenten">llms.txt</a></li>
+          <li class="hidden md:block"><a class="hover:text-paper" href={`${home}#arbeit`}>{s.navWork}</a></li>
+          <li class="hidden md:block"><a class="hover:text-paper" href={`${home}#profil`}>{s.navProfile}</a></li>
+          <li class="hidden sm:block"><a class="hover:text-paper" href={`${home}#frag`}>{s.navAsk}</a></li>
+          <li class="hidden min-[360px]:block"><a class="hover:text-paper" href={localePath(lang, '/llms.txt')} title={s.navLlmsTitle}>llms.txt</a></li>
+          <li><a class="-my-3 inline-flex min-h-11 items-center hover:text-paper" href={otherHref} hreflang={other} lang={other} data-lang-switch>{s.switchLabel}</a></li>
           <li>
-            <button type="button" data-theme-toggle aria-label="Darstellung: Hell. Wechseln zu Dunkel" class="relative -my-1 inline-flex min-h-6 items-center rounded-full border border-line px-3 py-1 text-xs text-mute after:absolute after:-inset-2 after:content-[''] hover:text-paper">
-              <span class="theme-opt theme-opt-light items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3" /><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" /></svg>Hell</span>
-              <span class="theme-opt theme-opt-dark items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" /></svg>Dunkel</span>
-              <span class="theme-opt theme-opt-system items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6" fill="none" /><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" stroke="none" /></svg>Auto</span>
+            <button type="button" data-theme-toggle data-i18n={JSON.stringify(s.theme)} aria-label={`${s.theme.label}: ${s.theme.light}. ${s.theme.switchTo} ${s.theme.dark}`} class="relative -my-1 inline-flex min-h-6 items-center rounded-full border border-line px-3 py-1 text-xs text-mute after:absolute after:-inset-2 after:content-[''] hover:text-paper">
+              <span class="theme-opt theme-opt-light items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3" /><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" /></svg>{s.theme.light}</span>
+              <span class="theme-opt theme-opt-dark items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" /></svg>{s.theme.dark}</span>
+              <span class="theme-opt theme-opt-system items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6" fill="none" /><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" stroke="none" /></svg>{s.theme.system}</span>
             </button>
             <span class="sr-only" aria-live="polite" data-theme-status></span>
           </li>
@@ -81,10 +99,10 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
         <p class="flex flex-wrap gap-x-5 gap-y-2">
           {profile.links.linkedin && <a class="hover:text-paper" href={profile.links.linkedin}>LinkedIn</a>}
           {profile.links.github && <a class="hover:text-paper" href={profile.links.github}>GitHub</a>}
-          <a class="hover:text-paper" href="/profile.json">profile.json</a>
-          <a class="hover:text-paper" href="/llms-full.txt">llms-full.txt</a>
-          <a class="hover:text-paper" href="/impressum/">Impressum</a>
-          <a class="hover:text-paper" href="/datenschutz/">Datenschutz</a>
+          <a class="hover:text-paper" href={localePath(lang, '/profile.json')}>profile.json</a>
+          <a class="hover:text-paper" href={localePath(lang, '/llms-full.txt')}>llms-full.txt</a>
+          <a class="hover:text-paper" href="/impressum/" hreflang="de">{s.footerLegal}</a>
+          <a class="hover:text-paper" href="/datenschutz/" hreflang="de">{s.footerPrivacy}</a>
         </p>
       </div>
     </footer>
@@ -92,10 +110,12 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
       // Ein Knopf, drei Zustände: Hell → Dunkel → Auto (folgt dem System) → Hell
       const MODES = ['light', 'dark', 'system'] as const;
       type Mode = (typeof MODES)[number];
-      const LABEL: Record<Mode, string> = { light: 'Hell', dark: 'Dunkel', system: 'Auto' };
       const root = document.documentElement;
       const mq = matchMedia('(prefers-color-scheme: dark)');
       const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      // Beschriftungen kommen in der Seitensprache aus dem Layout (src/i18n/ui.ts)
+      const I18N: Record<Mode | 'label' | 'switchTo' | 'followsSystem', string> = JSON.parse(btn?.dataset.i18n ?? '{}');
+      const LABEL: Record<Mode, string> = { light: I18N.light, dark: I18N.dark, system: I18N.system };
       const read = (): Mode => {
         const q = new URLSearchParams(location.search).get('theme');
         let t: string | null = q;
@@ -115,7 +135,7 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
         else delete root.dataset.theme;
         // Sichtbares Label und Icon schaltet CSS über html[data-theme-mode], schon vor dem ersten Paint richtig
         root.dataset.themeMode = mode;
-        btn?.setAttribute('aria-label', `Darstellung: ${LABEL[mode]}${mode === 'system' ? ' (folgt dem System)' : ''}. Wechseln zu ${LABEL[next(mode)]}`);
+        btn?.setAttribute('aria-label', `${I18N.label}: ${LABEL[mode]}${mode === 'system' ? ` (${I18N.followsSystem})` : ''}. ${I18N.switchTo} ${LABEL[next(mode)]}`);
         // Browserleiste passt sich dem Grund des aktiven Themes an
         const ink = getComputedStyle(root).getPropertyValue('--color-ink').trim();
         if (ink) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ink);
@@ -124,7 +144,7 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
         mode = next(mode);
         apply();
         // Wechsel ansagen, auch wenn Screenreader das geänderte aria-label bei Fokus nicht vorlesen
-        if (status) status.textContent = `Darstellung: ${LABEL[mode]}`;
+        if (status) status.textContent = `${I18N.label}: ${LABEL[mode]}`;
         // Vorschau-Parameter ?theme= darf die neue Wahl beim Neuladen nicht überstimmen
         const url = new URL(location.href);
         if (url.searchParams.has('theme')) {

@@ -193,7 +193,8 @@ async function a11yCheck(page, where, vpName) {
     const hasForm = !!document.querySelector('input,textarea');
     return { lang, landmarks, tiny, live, hasForm };
   });
-  if (!/^de\b/i.test(r.lang)) add('blocker', '§0 A11y', where, `<html lang="${r.lang}">: "de" erwartet (3.1.1).`);
+  const wantLang = /^\/en(\/|$)/.test(new URL(page.url()).pathname) ? 'en' : 'de';
+  if (!new RegExp(`^${wantLang}\\b`, 'i').test(r.lang)) add('blocker', '§0 A11y', where, `<html lang="${r.lang}">: "${wantLang}" erwartet (3.1.1).`);
   if (r.landmarks.length) add('blocker', '§0 A11y', where, `Landmark fehlt: ${r.landmarks.join(', ')} (1.3.1).`);
   if (r.tiny.length) add('blocker', '§0 A11y', where, `Ziele < 24 × 24 px (2.5.8): ${r.tiny.join(', ')}`);
   if (r.hasForm && !r.live) add('hint', '§0 A11y', where, 'Eingabefeld ohne aria-live-Region für Antworten (4.1.3).');
@@ -246,6 +247,9 @@ async function browserCheck() {
     await page.goto(URL_BASE, { waitUntil: 'networkidle' });
     const links = await page.$$eval('a[href]', (as) => as.map((a) => new URL(a.href).pathname));
     routes = ['/', ...new Set(links.filter((p) => /^\/cases\/[^/.]+\/?$/.test(p)))];
+    // Englische Fassung: Startseite und ein Case reichen, die Vorlagen sind dieselben
+    const firstCase = routes[1];
+    routes.push('/en/', ...(firstCase ? [`/en${firstCase}`] : []));
     await page.close();
   }
 

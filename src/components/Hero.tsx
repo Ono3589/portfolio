@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import DotField from './DotField';
+import { t, type Lang } from '../i18n/ui';
 
 interface Props {
   prefix: string;
@@ -8,10 +9,12 @@ interface Props {
   subline: string;
   summary: string;
   availability: string;
+  lang?: Lang;
 }
 
 /** Hero-Variante C: Die Headline wechselt live zwischen den Disziplinen. */
-export default function Hero({ prefix, roles, subline, summary, availability }: Props) {
+export default function Hero({ prefix, roles, subline, summary, availability, lang = 'de' }: Props) {
+  const s = t(lang);
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
   // Pausenschalter (WCAG 2.2.2): gilt für Headline, Punktfeld und Oktopus, gespeichert in html[data-motion]
@@ -100,10 +103,10 @@ export default function Hero({ prefix, roles, subline, summary, availability }: 
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
             <a href="#frag" className="rounded-full bg-lime px-6 py-3 font-medium text-on-lime transition-colors hover:bg-paper hover:text-ink">
-              Frag mein Portfolio
+              {s.heroAsk}
             </a>
             <a href="#arbeit" className="rounded-full border border-line px-6 py-3 transition hover:border-paper">
-              Projekte ansehen
+              {s.heroWork}
             </a>
           </div>
         </motion.div>
@@ -117,7 +120,7 @@ export default function Hero({ prefix, roles, subline, summary, availability }: 
         <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true" fill="currentColor">
           {paused ? <path d="M3 1.5 L10.5 6 L3 10.5 Z" /> : <><rect x="2" y="1.5" width="3" height="9" /><rect x="7" y="1.5" width="3" height="9" /></>}
         </svg>
-        {paused ? 'Bewegung fortsetzen' : 'Bewegung anhalten'}
+        {paused ? s.motionResume : s.motionPause}
       </button>
       </div>
     </section>

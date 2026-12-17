@@ -86,3 +86,19 @@ dem Subagent `redaktions-pruefer` (liest wie ein Mensch, schlägt Formulierungen
 - Die drei Säulen **Designer, Stratege, AI Early Adopter** sind über die
   `featured`-Cases hinweg sichtbar (jede Säule mindestens einmal).
 - Titel benennen das Ergebnis, nicht nur das Projekt („MeasureOn, von 2,5 auf 4,5 Sterne“).
+
+## §7 Englische Fassung
+- Die Seite gibt es auch auf Englisch unter `/en/`. Deutsch ist Original und Standard;
+  Fakten werden nur im deutschen Inhalt geändert und dann in der Übersetzung nachgezogen.
+- Ablage: Profiltexte in `src/data/profile.en.json` (CMS: „Profil (Englisch)“), Cases in
+  `src/content/cases-en/<gleicher-slug>.md` (CMS: „Case Studies (Englisch)“). Feste Texte
+  der Oberfläche in `src/i18n/ui.ts`.
+- Eine Übersetzung erscheint nur, wenn der deutsche Case live ist; für AI nur, wenn beide
+  `aiVisible` sind. §0 gilt in beiden Sprachen.
+- Amerikanisches Englisch (`en-US`), Ich-Form, direkte Ansprache mit „you“. Gleiche Regeln
+  gegen AI Slop (kein „seamless“, „passion“, „cutting-edge“, „game changer“, „unleash“).
+- Gleiche Bilder in gleicher Reihenfolge, jedes `aiLabel` des Originals auch auf Englisch
+  (Blocker). Steht im Bild deutscher Text, nennt der Alt-Text ihn mit Übersetzung.
+- Empfehlungen bleiben in der Originalsprache. Eigennamen (Rückenwind, Purion) bleiben.
+- `npm run content:check` prüft die Übersetzung mit (§7: fehlende Fassung, abweichende
+  Fakten, Bilder und AI-Kennzeichnung).

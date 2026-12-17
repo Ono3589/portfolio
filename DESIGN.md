@@ -25,7 +25,7 @@ Zugänglichkeit. Jeder Verstoß ist ein **Blocker**.
 - **Fokus sichtbar:** `:focus-visible` mit 2 px Outline in Lime, Abstand 2 px. Nie
   `outline: none` ohne Ersatz. Fokus wird nicht von Sticky-Elementen verdeckt (2.4.11).
 - **Zielgröße:** mindestens 24 × 24 px (2.5.8), Ziel 44 × 44 px auf Mobile.
-- **Struktur:** `<html lang="de">`, genau ein `h1`, keine Sprünge in der Überschriften-
+- **Struktur:** `<html lang="de">` (unter `/en/`: `lang="en"`), genau ein `h1`, keine Sprünge in der Überschriften-
   Hierarchie, Landmarks `header`, `nav`, `main`, `footer`. Links sagen, wohin sie führen
   (kein "hier klicken"); externe Links kündigen sich an.
 - **Bilder und Medien:** Jedes Bild hat `alt`; Deko-Bilder `alt=""`. Videos ohne Ton

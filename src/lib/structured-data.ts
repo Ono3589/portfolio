@@ -1,14 +1,16 @@
-import type { CollectionEntry } from 'astro:content';
-import { profile } from '../data/profile';
+import { getProfile } from '../data/profile';
+import { LOCALE, localePath, type Lang } from '../i18n/ui';
+import type { CaseEntry } from './cases';
 
-/** schema.org JSON-LD für Suchmaschinen und KI-Agenten. */
-export function personLd(site: URL, imageUrl?: string) {
+/** schema.org JSON-LD für Suchmaschinen und AI-Agenten. Die Person hat eine feste @id, egal in welcher Sprache. */
+export function personLd(site: URL, imageUrl?: string, lang: Lang = 'de') {
+  const profile = getProfile(lang);
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': new URL('/#person', site).href,
     name: profile.name,
-    url: site.href,
+    url: new URL(localePath(lang, '/'), site).href,
     jobTitle: profile.currentRole,
     worksFor: { '@type': 'Organization', name: profile.currentEmployer },
     description: profile.summary,
@@ -20,40 +22,42 @@ export function personLd(site: URL, imageUrl?: string) {
   };
 }
 
-export function websiteLd(site: URL) {
+export function websiteLd(site: URL, lang: Lang = 'de') {
+  const profile = getProfile(lang);
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': new URL('/#website', site).href,
-    url: site.href,
+    '@id': new URL(`${localePath(lang, '/')}#website`, site).href,
+    url: new URL(localePath(lang, '/'), site).href,
     name: `${profile.name} Portfolio`,
-    inLanguage: 'de-DE',
+    inLanguage: LOCALE[lang].bcp47,
     author: { '@id': new URL('/#person', site).href },
   };
 }
 
-export function caseLd(entry: CollectionEntry<'cases'>, site: URL) {
+export function caseLd(entry: CaseEntry, site: URL, lang: Lang = 'de') {
   const d = entry.data;
+  const url = new URL(localePath(lang, `/cases/${entry.id}/`), site).href;
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
-    '@id': new URL(`/cases/${entry.id}/`, site).href,
+    '@id': url,
     name: d.title,
     abstract: d.summary,
     ...(d.year ? { dateCreated: String(d.year) } : {}),
-    inLanguage: 'de-DE',
+    inLanguage: LOCALE[lang].bcp47,
     creator: { '@id': new URL('/#person', site).href },
     sourceOrganization: { '@type': 'Organization', name: d.client },
     genre: d.industry,
     keywords: [...d.services, ...d.tools].join(', '),
-    url: new URL(`/cases/${entry.id}/`, site).href,
+    url,
     ...(d.cover ? { image: new URL(d.cover.image.src, site).href } : {}),
     ...(d.liveUrl ? { sameAs: d.liveUrl } : {}),
   };
 }
 
 /** Kompakte, stabile JSON-Repräsentation einer Case Study für Agenten. */
-export function caseJson(entry: CollectionEntry<'cases'>, site: URL) {
+export function caseJson(entry: CaseEntry, site: URL, lang: Lang = 'de') {
   // Pflegefelder (Status, Freigabe, interne Notiz) gehören nicht in die öffentliche Ausgabe.
   const { status: _status, aiVisible: _ai, internalNote: _note, related, cover, gallery, ...data } = entry.data;
   // Bilder als absolute URL mit Alt-Text, damit Agenten sie direkt zitieren können.
@@ -69,8 +73,9 @@ export function caseJson(entry: CollectionEntry<'cases'>, site: URL) {
   });
   return {
     id: entry.id,
-    url: new URL(`/cases/${entry.id}/`, site).href,
-    markdown: new URL(`/cases/${entry.id}.md`, site).href,
+    lang,
+    url: new URL(localePath(lang, `/cases/${entry.id}/`), site).href,
+    markdown: new URL(localePath(lang, `/cases/${entry.id}.md`), site).href,
     ...data,
     ...(cover ? { cover: img(cover) } : {}),
     images: gallery.map(img),

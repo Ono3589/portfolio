@@ -1,33 +1,35 @@
-import type { CollectionEntry } from 'astro:content';
-import { profile } from '../data/profile';
+import { getProfile } from '../data/profile';
+import { localePath, t, type Lang } from '../i18n/ui';
+import type { CaseEntry } from './cases';
 
-/** Erzeugt llms.txt-konforme Markdown-Texte (siehe https://llmstxt.org). */
-export function caseToMarkdown(entry: CollectionEntry<'cases'>, site: URL) {
+/** Erzeugt llms.txt-konforme Markdown-Texte (siehe https://llmstxt.org), auf Deutsch oder Englisch. */
+export function caseToMarkdown(entry: CaseEntry, site: URL, lang: Lang = 'de') {
   const d = entry.data;
+  const s = t(lang);
   return [
     `# ${d.title}`,
     '',
     `> ${d.summary}`,
     '',
-    `- Kunde: ${d.client}`,
-    `- Branche: ${d.industry}`,
-    d.period || d.year ? `- Zeitraum: ${d.period || d.year}` : '',
-    `- Rolle: ${d.role.join(', ')}`,
-    `- Leistungen: ${d.services.join(', ')}`,
+    `- ${s.md.client}: ${d.client}`,
+    `- ${s.md.industry}: ${d.industry}`,
+    d.period || d.year ? `- ${s.md.period}: ${d.period || d.year}` : '',
+    `- ${s.md.role}: ${d.role.map((r) => s.roleLabels[r] ?? r).join(', ')}`,
+    `- ${s.md.services}: ${d.services.join(', ')}`,
     d.tools.length ? `- Tools: ${d.tools.join(', ')}` : '',
-    d.aiUsage ? `- AI-Einsatz (${d.aiUsage.level}): ${d.aiUsage.description}` : '',
-    `- URL: ${new URL(`/cases/${entry.id}/`, site).href}`,
+    d.aiUsage ? `- ${s.md.aiUsage} (${s.aiLevel[d.aiUsage.level] ?? d.aiUsage.level}): ${d.aiUsage.description}` : '',
+    `- URL: ${new URL(localePath(lang, `/cases/${entry.id}/`), site).href}`,
     d.liveUrl ? `- Live: ${d.liveUrl}` : '',
     '',
-    '## Herausforderung',
+    `## ${s.challenge}`,
     '',
     d.challenge,
     '',
-    '## Vorgehen',
+    `## ${s.approach}`,
     '',
     ...d.approach.map((a) => `- ${a}`),
     '',
-    d.outcomes.length ? '## Ergebnisse\n\n' + d.outcomes.map((o) => `- ${o.metric}: ${o.value}${o.context ? ` (${o.context})` : ''}`).join('\n') : '',
+    d.outcomes.length ? `## ${s.outcomes}\n\n` + d.outcomes.map((o) => `- ${o.metric}: ${o.value}${o.context ? ` (${o.context})` : ''}`).join('\n') : '',
     '',
     (entry.body ?? '').trim(),
     '',
@@ -36,47 +38,52 @@ export function caseToMarkdown(entry: CollectionEntry<'cases'>, site: URL) {
     .join('\n');
 }
 
-export function llmsIndex(cases: CollectionEntry<'cases'>[], site: URL) {
+export function llmsIndex(cases: CaseEntry[], site: URL, lang: Lang = 'de') {
+  const profile = getProfile(lang);
+  const s = t(lang).md;
   const u = (p: string) => new URL(p, site).href;
+  const lp = (p: string) => u(localePath(lang, p));
+  const other: Lang = lang === 'de' ? 'en' : 'de';
   return [
     `# ${profile.name}`,
     '',
     `> ${profile.roles.join(', ')}. ${profile.summary}`,
     '',
-    `Aktuell: ${profile.currentRole} bei ${profile.currentEmployer} (seit ${profile.currentSince}). Designer seit ${profile.designerSince}, AI aktiv seit ${profile.aiActiveSince}.`,
+    `${s.current(profile.currentRole, profile.currentEmployer, profile.currentSince)} ${s.since(profile.designerSince, profile.aiActiveSince)}`,
     '',
-    `Sprachen: ${profile.languages.join(', ')}. Standort: ${profile.location}. Status: ${profile.availability}.`,
+    s.meta(profile.languages.join(', '), profile.location, profile.availability),
     '',
-    '## Schwerpunkte',
+    `## ${s.focus}`,
     '',
     ...profile.pillars.map((p) => `- ${p.title}: ${p.text} (${p.skills.join(', ')})`),
     '',
-    '## Werdegang',
+    `## ${s.career}`,
     '',
     ...profile.career.map((c) => `- ${c.period}: ${c.company}${c.role ? `, ${c.role}` : ''}`),
     '',
-    profile.cv ? `Lebenslauf (PDF): ${u(profile.cv)}\n` : '',
-    '## Wie ich Teams führe',
+    profile.cv ? `${s.cv}: ${u(profile.cv)}\n` : '',
+    `## ${s.leadership}`,
     '',
     ...profile.leadership.map((l) => `- ${l.title} ${l.text}`),
     '',
-    '## Empfehlungen',
+    `## ${s.testimonials}`,
     '',
-    ...profile.testimonials.map((t) => `- ${t.name}, ${t.role}, ${t.company}${t.lang !== 'de' ? ` (Originalsprache ${t.lang})` : ''}: "${t.quote}"`),
+    ...profile.testimonials.map((tm) => `- ${tm.name}, ${tm.role}, ${tm.company}${tm.lang !== lang ? ` (${s.originalLang} ${tm.lang})` : ''}: "${tm.quote}"`),
     '',
-    '## Case Studies',
+    `## ${s.cases}`,
     '',
-    ...cases.map((c) => `- [${c.data.title}](${u(`/cases/${c.id}.md`)}): ${c.data.summary}`),
+    ...cases.map((c) => `- [${c.data.title}](${lp(`/cases/${c.id}.md`)}): ${c.data.summary}`),
     '',
-    '## Maschinenlesbare Daten',
+    `## ${s.data}`,
     '',
-    `- [Profil als JSON](${u('/profile.json')}): Person, Rollen, Skills, Links`,
-    `- [Alle Inhalte als ein Dokument](${u('/llms-full.txt')}): Profil und alle Case Studies im Volltext`,
-    ...cases.map((c) => `- [${c.data.title} (JSON)](${u(`/cases/${c.id}.json`)})`),
+    `- [${s.profileJson}](${lp('/profile.json')}): ${s.profileJsonDesc}`,
+    `- [${s.full}](${lp('/llms-full.txt')}): ${s.fullDesc}`,
+    ...cases.map((c) => `- [${c.data.title} (JSON)](${lp(`/cases/${c.id}.json`)})`),
     '',
-    '## Optional',
+    `## ${s.optional}`,
     '',
-    `- [Website](${u('/')})`,
+    `- [${s.website}](${lp('/')})`,
+    `- [${s.otherLang}](${u(localePath(other, '/llms.txt'))})`,
     `- [Sitemap](${u('/sitemap-index.xml')})`,
     '',
   ].join('\n');
