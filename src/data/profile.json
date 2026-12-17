@@ -9,7 +9,9 @@
   "location": "Deutschland",
   "languages": [
     "Deutsch",
-    "Englisch"
+    "Italienisch",
+    "Englisch",
+    "Spanisch"
   ],
   "roles": [
     "Designer",
@@ -105,14 +107,14 @@
   ],
   "career": [
     {
-      "period": "seit 2025",
+      "period": "seit Sept. 2025",
       "company": "MANN+HUMMEL",
       "role": "CX Design Lead"
     },
     {
       "period": "2025",
       "company": "Telefónica",
-      "role": "Senior UX"
+      "role": "Senior UX Designer"
     },
     {
       "period": "2023 – 2025",
@@ -125,9 +127,14 @@
       "role": "UX Lead"
     },
     {
-      "period": "2017 – 2020",
+      "period": "2018 – 2020",
       "company": "Bosch",
-      "role": "UX Manager"
+      "role": "UX-Projektleitung"
+    },
+    {
+      "period": "2017 – 2018",
+      "company": "Bosch",
+      "role": "Design Thinking Coach"
     },
     {
       "period": "2015 – 2016",
@@ -140,7 +147,7 @@
       "role": "UX Designer"
     }
   ],
-  "cv": "",
+  "cv": "/files/lebenslauf-onofrio-di-franco.pdf",
   "links": {
     "email": "info@difranco-ux.de",
     "linkedin": "https://www.linkedin.com/in/onofrio-di-franco-809315b9",
@@ -165,5 +172,5 @@
     }
   },
   "photoCredit": "Julian Meinhardt",
-  "internalNote": "ANNAHME: Standort, Sprachen und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen Audi und Spiegel Institut: UX Designer, Bosch Power Tools: UX Lead (von Onofrio bestätigt 2026-12-13).\nPorträts: Fotos von Julian Meinhardt (Mai 2025), Bildrechte/Nennung mit dem Fotografen klären. Bilder nur zuschneiden und farblich per CSS-Filter anpassen, Person nie verändern.\nEmpfehlungen und Führungsprinzipien von odifranco.de übernommen (2026-12-13). Zitate bleiben im englischen Original; Wörter in [eckigen Klammern] fehlten auf der alten Seite und sind ergänzt, bitte prüfen. CV: alte PDF nennt noch Instagrid als aktuell, daher noch nicht verlinkt; aktuelle PDF nach public/files/ legen und Feld cv setzen."
+  "internalNote": "ANNAHME: Standort und 'Raum Stuttgart' noch unbestätigt. E-Mail aus odifranco.de übernommen.\nWerdegang aus LinkedIn übernommen (Stand 2026-12); Rollen Audi und Spiegel Institut: UX Designer, Bosch Power Tools: UX Lead (von Onofrio bestätigt 2026-12-13).\nPorträts: Fotos von Julian Meinhardt (Mai 2025), Bildrechte/Nennung mit dem Fotografen klären. Bilder nur zuschneiden und farblich per CSS-Filter anpassen, Person nie verändern.\nEmpfehlungen und Führungsprinzipien von odifranco.de übernommen (2026-12-13). Zitate bleiben im englischen Original; Wörter in [eckigen Klammern] fehlten auf der alten Seite und sind ergänzt, bitte prüfen. CV: neu im Seitendesign (Dez. 2026), erzeugt mit npm run cv aus src/data/cv.json. Sprachen aus Onofrios CV übernommen. M+H seit Sept. 2025 (von Onofrio 2026-12-17)."
 }
