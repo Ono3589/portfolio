@@ -8,7 +8,7 @@
 //                     Ohne verifizierte Domain: "Portfolio <onboarding@resend.dev>",
 //                     dann darf CONTACT_TO nur die Adresse des Resend-Kontos sein.
 //   TURNSTILE_SECRET  Geheimschlüssel von Cloudflare Turnstile (empfohlen, sonst nur Honeypot)
-// Beim Build: PUBLIC_TURNSTILE_SITEKEY (öffentlicher Schlüssel für das Widget).
+// Öffentlicher Turnstile-Site-Key: src/data/forms.ts (per PUBLIC_TURNSTILE_SITEKEY überschreibbar).
 
 export interface Env {
   RESEND_API_KEY?: string;

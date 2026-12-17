@@ -1,8 +1,9 @@
 ---
 import { profile } from '../data/profile';
+import { TURNSTILE_SITEKEY } from '../data/forms';
 // Kontaktformular. Schickt an die Cloudflare-Funktion /api/kontakt, die Onofrio eine Mail sendet.
 // Funktioniert auch ohne JavaScript (Weiterleitung auf eine Ergebnisseite).
-const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY;
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? TURNSTILE_SITEKEY;
 const email = profile.links.email;
 ---
 <form action="/api/kontakt" data-email={email} method="post" novalidate data-form="kontakt" class="grid gap-5" aria-labelledby="kontaktformular-titel">

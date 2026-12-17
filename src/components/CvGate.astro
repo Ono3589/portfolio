@@ -1,11 +1,12 @@
 ---
 import { profile } from '../data/profile';
+import { TURNSTILE_SITEKEY } from '../data/forms';
 // Lebenslauf-Download gegen Name und E-Mail (Entscheidung Onofrio, 2026-12-17).
 // Der direkte Link auf /files/*.pdf ist gesperrt (functions/files), die PDF kommt nur über /api/lebenslauf.
 // <details> klappt auch ohne JavaScript auf und ist per Tastatur bedienbar.
 interface Props { file: string; class?: string }
 const { file, class: cls = '' } = Astro.props;
-const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY;
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? TURNSTILE_SITEKEY;
 ---
 <details id="lebenslauf" class:list={['cv-gate', cls]}>
   <summary class="inline-flex min-h-11 items-center rounded-full border border-mute px-5 py-2.5 text-sm transition-colors hover:border-paper">
