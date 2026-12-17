@@ -6,7 +6,7 @@ import legal from '../data/legal.json';
   <article class="legal mx-auto max-w-3xl px-6 pb-24 pt-36">
     <h1 class="font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Datenschutz</h1>
     <p class="mt-6 text-paper/75">
-      Kurz gesagt: Diese Seite setzt keine Cookies und lädt keine Schriften von fremden Servern.
+      Kurz gesagt: Diese Seite setzt keine Cookies und lädt keine Schriften von fremden Servern. Was du in ein Formular schreibst, kommt als E-Mail bei mir an. Ich lege es nirgends sonst ab, etwa in einer Datenbank.
       {legal.analytics ? 'Für eine einfache Besucherstatistik nutze ich Cloudflare Web Analytics, ohne Cookies und ohne Profile.' : 'Sie nutzt kein Tracking.'}
     </p>
 
@@ -45,6 +45,35 @@ import legal from '../data/legal.json';
     <p>
       Schreibst du mir, verarbeite ich deine Angaben, um deine Anfrage zu beantworten (Art. 6 Abs. 1 lit. b und f DSGVO).
       Ich lösche sie, wenn die Anfrage erledigt ist und keine Aufbewahrungspflicht besteht.
+    </p>
+
+    <h2 id="kontaktformular">Kontaktformular</h2>
+    <p>
+      Nutzt du das Kontaktformular, gehen dein Name, deine E-Mail-Adresse, optional dein Unternehmen und deine Nachricht an ein kleines Programm auf den Servern meines Hosters Cloudflare (siehe Hosting).
+      Es leitet die Angaben als E-Mail an mich weiter und legt sie nirgends ab. Für den Versand nutze ich den Dienst {legal.mailService}.
+      Ich nutze die Angaben nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und lösche die E-Mail, wenn die Anfrage erledigt ist und keine Aufbewahrungspflicht besteht.
+    </p>
+
+    <h2 id="lebenslauf">Download des Lebenslaufs</h2>
+    <p>
+      Meinen Lebenslauf gebe ich gegen Angabe deines Namens und deiner E-Mail-Adresse heraus, optional mit deinem Unternehmen. So weiß ich, wer sich für meine Arbeit interessiert,
+      und kann mich bei dir melden, zum Beispiel wegen einer Stelle. Die Angaben gehen auf demselben Weg wie beim Kontaktformular als E-Mail an mich. Ich lege sie nirgends sonst ab.
+      Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse zu wissen, wer meine persönlichen Unterlagen erhält. Ich lösche die E-Mail,
+      wenn daraus kein Kontakt entsteht. Du kannst jederzeit widersprechen und die Löschung verlangen, eine kurze E-Mail genügt.
+    </p>
+
+    <h2>Versand der E-Mails mit {legal.mailService}</h2>
+    <p>
+      Die E-Mails aus Kontaktformular und Lebenslauf-Download verschickt der Dienst {legal.mailService} an mich. Er verarbeitet die Angaben dabei in meinem Auftrag
+      und hält die versendeten E-Mails für eine begrenzte Zeit in seinem Versandprotokoll vor.
+      Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung. Bei einer Übermittlung in die USA stützt sich der Anbieter auf das EU-U.S. Data Privacy Framework.
+    </p>
+
+    <h2>Schutz vor Spam mit Cloudflare Turnstile</h2>
+    <p>
+      Gegen Spam von Bots nutze ich Cloudflare Turnstile des oben genannten Anbieters. Die Seite lädt es erst, wenn du in ein Formular klickst.
+      Turnstile prüft technische Merkmale wie IP-Adresse, Browser und Gerät, um Menschen von Bots zu unterscheiden. Die Daten dienen nur diesem Zweck, nicht der Werbung.
+      Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse an Schutz vor Missbrauch, sowie § 25 Abs. 2 Nr. 2 TDDDG, weil die Prüfung für den von dir gewünschten Versand nötig ist.
     </p>
 
     <h2>Deine Rechte</h2>

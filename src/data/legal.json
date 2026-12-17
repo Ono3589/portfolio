@@ -6,5 +6,6 @@
   "phone": "",
   "hosting": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (Cloudflare Pages)",
   "updated": "Dezember 2026",
-  "analytics": false
+  "analytics": false,
+  "mailService": "Resend (USA)"
 }

@@ -15,7 +15,7 @@ const isDev = process.argv.includes('dev');
 
 export default defineConfig({
   site: SITE,
-  integrations: [react(), mdx(), sitemap(), ...(isDev ? [keystatic()] : [])],
+  integrations: [react(), mdx(), sitemap({ filter: (page) => !/\/(kontakt|lebenslauf)\//.test(new URL(page).pathname) }), ...(isDev ? [keystatic()] : [])],
   vite: { plugins: [tailwindcss()] },
   i18n: { defaultLocale: 'de', locales: ['de'] },
 });

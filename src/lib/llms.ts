@@ -55,7 +55,7 @@ export function llmsIndex(cases: CollectionEntry<'cases'>[], site: URL) {
     '',
     ...profile.career.map((c) => `- ${c.period}: ${c.company}${c.role ? `, ${c.role}` : ''}`),
     '',
-    profile.cv ? `Lebenslauf (PDF): ${u(profile.cv)}\n` : '',
+    profile.cv ? `Lebenslauf (PDF, Download nach Angabe von Name und E-Mail): ${u('/#lebenslauf')}\n` : '',
     '## Wie ich Teams führe',
     '',
     ...profile.leadership.map((l) => `- ${l.title} ${l.text}`),
