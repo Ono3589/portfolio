@@ -28,6 +28,20 @@ export interface OctoParams {
    * entlang seiner Spirale kürzer, die Spitze bleibt spitz, die Basis behält fast ihre Dicke.
    */
   len?: number;
+  /** Nur diese Arme zeichnen (0..7, im Uhrzeigersinn ab 22,5°). Ohne Angabe alle acht. */
+  arms?: number[];
+  /**
+   * Haltung einzelner Arme (Index 0..7), z. B. ein Arm, der nach dem Zeiger greift. Ersetzt für diesen
+   * Arm die Einrollung (inklusive Atmen) und dreht ihn zusätzlich um die Nabe. Ohne Angabe: wie alle.
+   */
+  pose?: (ArmPose | undefined)[];
+}
+
+export interface ArmPose {
+  /** Einrollung dieses Arms in Grad, ersetzt tot + Atmen */
+  tot: number;
+  /** Zusätzliche Drehung dieses Arms um die Nabe in Radiant */
+  rot: number;
 }
 
 const S = 0.10685092371431336;
@@ -79,6 +93,9 @@ export class Engraving {
   private ctx: CanvasRenderingContext2D;
   private K = 1;
   private W = 0;
+  private Hh = 0;
+  /** Ausschnitt des Felds [x, y, Größe], der den Canvas füllt. Standard: ganzes Feld. */
+  private V: [number, number, number] = [0, 0, 100];
   private X = new Float32Array(N + 1);
   private Y = new Float32Array(N + 1);
   private NX = new Float32Array(N + 1);
@@ -96,11 +113,19 @@ export class Engraving {
     this.ctx = ctx;
   }
 
-  /** Größe in Gerätepixeln setzen (quadratisch). */
-  resize(px: number) {
+  /** Größe in Gerätepixeln setzen (ohne Höhe quadratisch). */
+  resize(px: number, py = px) {
     this.W = Math.max(1, Math.round(px));
-    this.canvas.width = this.canvas.height = this.W;
-    this.K = this.W / 100;
+    this.Hh = Math.max(1, Math.round(py));
+    this.canvas.width = this.W;
+    this.canvas.height = this.Hh;
+    this.K = this.W / this.V[2];
+  }
+
+  /** Nur einen Ausschnitt des Felds zeigen, z. B. einen einzelnen Arm als Signet. width = Breite im Feld. */
+  view(x: number, y: number, width: number) {
+    this.V = [x, y, width];
+    this.K = this.W / width;
   }
 
   private arm(phi: number, tot: number, len: number) {
@@ -129,6 +154,84 @@ export class Engraving {
     }
   }
 
+  /** Winkel, unter dem Arm a an der Nabe ansetzt (ohne eigene Haltung). */
+  static base(P: OctoParams, a: number) {
+    return ((22.5 + 45 * a) * Math.PI) / 180 + P.rot;
+  }
+
+  /** Einrollung von Arm a in Ruhe, inklusive Atmen. */
+  static restTot(P: OctoParams, a: number) {
+    return P.tot + P.amp * Math.sin(P.wave + (a * Math.PI) / 4);
+  }
+
+  /**
+   * Arm, der den Punkt (x, y) im Feld am natürlichsten erreicht: der sich dafür am wenigsten um die Nabe
+   * drehen muss. Liefert Index und Haltung. maxY: Arme, deren Mitte tiefer liegt, zählen nicht (verdeckt).
+   * keep: dieser Arm gewinnt auch noch knapp dahinter, damit die Wahl nicht flackert.
+   */
+  pick(P: OctoParams, x: number, y: number, maxY = Infinity, keep = -1): [number, ArmPose | null] {
+    const len = Math.max(0, Math.min(1, P.len ?? 1));
+    let best = -1;
+    let bs = Infinity;
+    let bp: ArmPose | null = null;
+    for (let a = 0; a < 8; a++) {
+      if (P.arms && !P.arms.includes(a)) continue;
+      this.arm(Engraving.base(P, a), Engraving.restTot(P, a), len);
+      let my = 0;
+      for (let i = 0; i <= N; i++) my += this.Y[i];
+      if (my / (N + 1) > maxY) continue;
+      const pose = this.aim(P, a, x, y, Math.PI);
+      const sc = Math.abs(pose.rot) - (a === keep ? 0.12 : 0);
+      if (sc < bs) { bs = sc; best = a; bp = pose; }
+    }
+    return [best, bp];
+  }
+
+  /**
+   * Haltung, mit der Arm a mit seiner Spitze den Punkt (x, y) im Feld erreicht: weiter weg = gestreckter,
+   * näher = stärker eingerollt, als würde er zugreifen. Die Drehung bleibt innerhalb von ±maxRot.
+   */
+  aim(P: OctoParams, a: number, x: number, y: number, maxRot = 0.7): ArmPose {
+    const len = Math.max(0, Math.min(1, P.len ?? 1));
+    const phi = Engraving.base(P, a);
+    const want = Math.hypot(x - 50, y - 50);
+    const angC = Math.atan2(y - 50, x - 50);
+    let rot = 0;
+    let tot = 120;
+    for (let it = 0; it < 4; it++) {
+      // Einrollung so wählen, dass die Spitze im gewünschten Abstand zur Mitte liegt (Spitze rückt mit mehr Einrollung nach innen)
+      let lo = 20;
+      let hi = 400;
+      for (let k = 0; k < 14; k++) {
+        tot = (lo + hi) / 2;
+        this.arm(phi + rot, tot, len);
+        const r = Math.hypot(this.X[N] - 50, this.Y[N] - 50);
+        if (r > want) lo = tot; else hi = tot;
+      }
+      this.arm(phi + rot, tot, len);
+      let d = angC - Math.atan2(this.Y[N] - 50, this.X[N] - 50);
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      rot = Math.max(-maxRot, Math.min(maxRot, rot + d));
+    }
+    return { tot, rot };
+  }
+
+  /** Umriss eines Arms im Feld [minX, minY, maxX, maxY], inklusive Dicke. Für Ausschnitte wie das Case-Signet. */
+  bounds(P: OctoParams, a: number): [number, number, number, number] {
+    const len = Math.max(0, Math.min(1, P.len ?? 1));
+    const pose = P.pose?.[a];
+    this.arm(Engraving.base(P, a) + (pose ? pose.rot : 0), pose ? pose.tot : P.tot, len);
+    const b: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let i = 0; i <= N; i++) {
+      const h = prof(i / N) * 0.8 * (0.4 + 0.6 * len);
+      b[0] = Math.min(b[0], this.X[i] - h);
+      b[1] = Math.min(b[1], this.Y[i] - h);
+      b[2] = Math.max(b[2], this.X[i] + h);
+      b[3] = Math.max(b[3], this.Y[i] + h);
+    }
+    return b;
+  }
+
   private ribbon(n: number) {
     const { ctx, cx, cy, NX, NY, hw } = this;
     ctx.moveTo(cx[0] + NX[0] * hw[0], cy[0] + NY[0] * hw[0]);
@@ -152,20 +255,22 @@ export class Engraving {
     const LY = L[1] / l2;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.W, this.W);
-    ctx.setTransform(this.K, 0, 0, this.K, 0, 0);
+    ctx.clearRect(0, 0, this.W, this.Hh);
+    ctx.setTransform(this.K, 0, 0, this.K, -this.V[0] * this.K, -this.V[1] * this.K);
     ctx.fillStyle = this.line;
     ctx.strokeStyle = this.line;
 
     for (let a = 0; a < 8; a++) {
-      const phi = ((22.5 + 45 * a) * Math.PI) / 180 + P.rot;
+      if (P.arms && !P.arms.includes(a)) continue;
+      const pose = P.pose?.[a];
+      const phi = Engraving.base(P, a) + (pose ? pose.rot : 0);
       const g = Math.min(1, Math.max(0, P.grow - a * 0.03));
       if (g <= 0.002) continue;
       const len = Math.max(0, Math.min(1, P.len ?? 1));
       // Eingezogene Arme bleiben an der Basis kräftig, Saugnäpfe schrumpfen mit dem Abstand zwischen ihnen
       const thick = 0.4 + 0.6 * len;
       const cup = Math.min(1, len / thick);
-      this.arm(phi, P.tot + P.amp * Math.sin(P.wave + (a * Math.PI) / 4), len);
+      this.arm(phi, pose ? pose.tot : Engraving.restTot(P, a), len);
       const n = Math.max(2, Math.min(N + 1, Math.ceil(g * N) + 1));
       for (let i = 0; i < n; i++) {
         const u = i / N;

@@ -3,11 +3,11 @@ title: MeasureOn, von 2,5 auf 4,5 Sterne
 status: live
 aiVisible: true
 featured: true
-summary: Als UX Lead die Mess-App von Bosch Power Tools für Handwerker neu ausgerichtet, gestützt auf eine vierwöchige Tagebuchstudie mit 18 Nutzern.
+summary: Als UX Lead habe ich die Mess-App von Bosch Power Tools neu ausgerichtet, gestützt auf eine vierwöchige Tagebuchstudie mit 18 Handwerkern. Die Bewertung stieg in sechs Monaten von 2,5 auf 4,5 Sterne.
 client: Bosch Power Tools
 industry: Werkzeuge / Handwerk
 year: 2023
-period: 2020 bis 2023
+period: 2020 – 2023
 role:
 - Strategie
 - Design
@@ -18,11 +18,12 @@ services:
 - Web-App
 tools:
 - Figma
-challenge: Die App für Handwerker hatte eine Bewertung von nur 2,5 Sternen.
+challenge: Die App für Handwerker hatte im App Store nur 2,5 Sterne. Wir wollten verstehen, wo sie im Arbeitsalltag an ihre Grenzen stößt.
 approach:
-- Tagebuchstudie mit 18 Nutzern über vier Wochen
-- Priorisierung der Erkenntnisse mit dem Produktteam
-- Überarbeitung von Mobile App und Web-App
+- Eine Tagebuchstudie mit 18 Nutzern über vier Wochen durchgeführt
+- 'Die größten Hürden gefunden: Dachschrägen anlegen, Räume kombinieren, Wandstärken und Raumwinkel erfassen'
+- Die Erkenntnisse mit dem Produktteam priorisiert
+- 'Mobile App und Web-App überarbeitet, mit vier Kernfunktionen: Grundriss, Fotoaufmaß, Notizen und digitales Aufmaßblatt'
 outcomes:
 - metric: App-Store-Bewertung
   value: 2,5 → 4,5
@@ -42,5 +43,5 @@ gallery:
   caption: 'Die vier Kernfunktionen der überarbeiteten App'
 related:
 - instagrid
-internalNote: 'Quelle: odifranco.de + Positionierungsdokument.'
+internalNote: 'Quelle: odifranco.de + Positionierungsdokument. Hürden aus der Tagebuchstudie von Onofrio im Case-Durchgang 2026-12-14.'
 ---

@@ -1,7 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import DotField from './DotField';
-import GeoField from './GeoField';
 
 interface Props {
   prefix: string;
@@ -48,7 +47,6 @@ export default function Hero({ prefix, roles, subline, summary, availability }: 
     <section data-hero className="relative">
       <div className="relative flex min-h-dvh items-end overflow-hidden pb-20 pt-32">
       <div className="dot-field absolute inset-0 md:hidden"><DotField /></div>
-      <GeoField />
 
       <div className="relative mx-auto w-full max-w-7xl px-6">
         <motion.p
