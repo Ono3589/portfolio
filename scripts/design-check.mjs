@@ -18,8 +18,8 @@ const CFG = {
   tokenFile: 'src/styles/global.css', // einzige Datei, in der Farbwerte und Fonts definiert werden dürfen
   exts: ['.astro', '.tsx', '.ts', '.jsx', '.js', '.css', '.md', '.mdx'],
   accent: ['#c6ff3d'], // --color-lime (im hellen Theme ist --color-lime-fg neutral)
-  themes: ['dark', 'light', 'bauhaus'], // html[data-theme]
-  allowedFontFamilies: ['space grotesk', 'inter', 'jost', 'mono', 'ui-monospace', 'sfmono', 'menlo', 'consolas', 'courier'],
+  themes: ['light', 'dark'], // hell = Standard ohne Attribut, dunkel = html[data-theme="dark"]
+  allowedFontFamilies: ['space grotesk', 'inter', 'mono', 'ui-monospace', 'sfmono', 'menlo', 'consolas', 'courier'],
   maxFontSizesPerViewport: 4,
   maxAccentElementsPerViewport: 2,
   maxTransitionMs: 500,
@@ -253,11 +253,11 @@ async function browserCheck() {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
     for (const theme of CFG.themes) for (const route of routes) {
-      const where = `${route} @${vpName}${theme === 'dark' ? '' : ' ' + theme}`;
+      const where = `${route} @${vpName}${theme === 'light' ? '' : ' ' + theme}`;
       await page.goto(new URL(route, URL_BASE).href, { waitUntil: 'networkidle' });
-      if (theme !== 'dark') await page.evaluate((t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch {} }, theme);
+      await page.evaluate((t) => { if (t === 'light') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch {} }, theme);
       await page.waitForTimeout(1200); // Intro-Animationen auslaufen lassen
-      const slug = (route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home') + `-${vpName}` + (theme === 'dark' ? '' : `-${theme}`);
+      const slug = (route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home') + `-${vpName}` + (theme === 'light' ? '' : `-${theme}`);
       await page.screenshot({ path: join(CFG.outDir, `${slug}-fold.png`) });
       // Fixe Overlays (z. B. Grain) decken im Full-Page-Shot nur den ersten Viewport ab und erzeugen eine Scheinkante.
       const overlay = await page.addStyleTag({ content: '.grain::before,.grain::after{display:none!important}' });
@@ -266,7 +266,7 @@ async function browserCheck() {
       shots.push(`${slug}-fold.png`, `${slug}-full.png`);
 
       const m = await page.evaluate(({ accent, minTap }) => {
-        const parse = (c) => { const n = c.match(/[\d.]+/g)?.map(Number) || [0, 0, 0, 0]; return { r: n[0], g: n[1], b: n[2], a: n[3] ?? 1 }; };
+        const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); const parse = (c) => { /* über Canvas normalisieren: oklab(), color-mix() usw. werden zu sRGB */ cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data; return { r, g, b, a: a / 255 }; };
         const hex = (c) => { const { r, g, b } = parse(c); return '#' + [r, g, b].map((x) => Math.round(x).toString(16).padStart(2, '0')).join(''); };
         const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
         const bgOf = (el) => { while (el) { const c = parse(getComputedStyle(el).backgroundColor); if (c.a > 0.5) return c; el = el.parentElement; } return { r: 10, g: 10, b: 13 }; };

@@ -93,14 +93,12 @@ der Fokusring.
 | Akzent als Text  | `--color-lime-fg`                          | dunkel `#c6ff3d`, hell `#0a0a0d` | Einzige erlaubte Akzent-Textfarbe (`text-lime-fg`); im hellen Theme neutral, Lime dort nur als Fläche |
 | Text auf Lime    | `--color-on-lime`                          | `#0a0a0d`   | Pflicht für jeden Text auf `bg-lime` |
 
-**Drei Themes:** dunkel (Standard), hell (`html[data-theme="light"]`) und Bauhaus
-(`html[data-theme="bauhaus"]`), Umschalter in der Nav, `?theme=…` für Vorschauen.
-Jede Änderung muss in **allen drei** Themes AA erfüllen.
+**Zwei Themes:** hell (Standard, ohne Attribut) und dunkel (`html[data-theme="dark"]`).
+Ein einziger Knopf in der Nav schaltet Hell → Dunkel → Auto (folgt `prefers-color-scheme`);
+`?theme=light|dark|system` für Vorschauen. Jede Änderung muss in **beiden** Themes AA erfüllen.
+Dunkel-Regeln immer mit `[data-theme='dark']` schreiben.
 
-Bauhaus-Ausnahmen (nur in diesem Theme): Schrift Jost Variable für Display und Text,
-Radius überall 0, Rahmen 1 px, Überschriften Gewicht 400 bis 450, geometrische Formen
-in Haarlinien (`GeoField`, `.bh-shape`, `.bh-card`) als einzige Dekoration;
-Zeiger-Parallaxe nur dort, ab 768 px und statisch bei Reduced Motion. Lime bleibt der einzige Akzent. Im hellen Theme wird ein betontes Wort über `text-lime-fg` gefärbt,
+Lime bleibt der einzige Akzent. Im hellen Theme wird ein betontes Wort über `text-lime-fg` gefärbt,
 nie mit Textmarker hinterlegt. `text-lime` direkt ist verboten.
 
 Regeln:

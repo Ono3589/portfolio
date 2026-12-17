@@ -130,7 +130,7 @@ import AiLabel from '../components/AiLabel.astro';
     <h2 class="reveal font-display text-4xl font-semibold tracking-tight md:text-6xl">Cases</h2>
     <div class="mt-14 grid gap-6 md:grid-cols-2">
       {cases.map((c) => (
-        <a href={`/cases/${c.id}/`} class="bh-card reveal group relative overflow-hidden rounded-3xl border border-line bg-ink-2 p-8 transition-colors hover:border-mute">
+        <a href={`/cases/${c.id}/`} class="reveal group relative overflow-hidden rounded-3xl border border-line bg-ink-2 p-8 transition-colors hover:border-mute">
           {c.data.cover && (
             <div class="case-img relative -mx-8 -mt-8 mb-8 aspect-[16/10] overflow-hidden border-b border-line">
               <Picture src={c.data.cover.image} alt="" formats={['avif', 'webp']} widths={[480, 720, 960]} sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />

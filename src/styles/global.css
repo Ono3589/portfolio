@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/space-grotesk';
-@import '@fontsource-variable/jost';
 
 /* Hell ist der Standard (kein data-theme-Attribut). Tokens sind semantisch: ink = Grund, paper = Text. */
 @theme {
@@ -31,38 +30,12 @@
   --dot-rest: 242 240 234;
 }
 
-/* Bauhaus: Papiergrund, Haarlinien, präzise Geometrie, Jost (geometrische Grotesk in der Futura-Tradition) für alle Rollen,
-   Kleinschreibung in Überschriften. Akzent bleibt Lime. */
-[data-theme='bauhaus'] {
-  --color-ink: #fbfaf7;
-  --color-ink-2: #fefefc;
-  --color-line: #1a1a1d;
-  --color-paper: #111113;
-  --color-mute: #4a4850;
-  --color-lime-fg: #111113;
-  --dot-hot: 17 17 19;
-  --dot-rest: 17 17 19;
-  --font-display: 'Jost Variable', 'Futura', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Jost Variable', 'Futura', ui-sans-serif, system-ui, sans-serif;
-}
-[data-theme='bauhaus'] body { font-family: var(--font-sans); font-size: 1.0625rem; }
-[data-theme='bauhaus'] .dot-field { display: none; }
-@media (min-width: 768px) { [data-theme='bauhaus'] .geo-field { display: block; } }
-[data-theme='bauhaus'] [class*='rounded'] { border-radius: 0; }
-[data-theme='bauhaus'] h1, [data-theme='bauhaus'] h2, [data-theme='bauhaus'] h3 {
-  text-transform: lowercase;
-  font-weight: 450;
-  letter-spacing: -0.025em;
-}
-[data-theme='bauhaus'] h1 { font-weight: 400; letter-spacing: -0.035em; }
-/* Säulen: Kreis, Quadrat, Dreieck, klein und präzise */
-[data-theme='bauhaus'] .bh-shape { display: block !important; width: 1.75rem; height: 1.75rem; margin-bottom: 2rem; background: var(--color-paper); }
-[data-theme='bauhaus'] .bh-shape-0 { border-radius: 9999px; background: var(--color-lime); outline: 1px solid var(--color-paper); outline-offset: -1px; }
-[data-theme='bauhaus'] .bh-shape-2 { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-/* Case-Karten: kleines Lime-Quadrat, wächst beim Hover */
-[data-theme='bauhaus'] .bh-card::after { content: ''; position: absolute; right: 0; top: 0; width: 0.75rem; height: 0.75rem; background: var(--color-lime); transition: width .5s cubic-bezier(.22,1,.36,1), height .5s cubic-bezier(.22,1,.36,1); }
-[data-theme='bauhaus'] .bh-card:hover::after { width: 2.5rem; height: 2.5rem; }
-[data-theme='bauhaus'] .font-mono { font-family: var(--font-sans); }
+/* Theme-Knopf: zeigt nur Icon und Label der aktiven Wahl. Ohne Attribut = Hell. */
+.theme-opt { display: none; }
+html:not([data-theme-mode]) .theme-opt-light,
+[data-theme-mode='light'] .theme-opt-light,
+[data-theme-mode='dark'] .theme-opt-dark,
+[data-theme-mode='system'] .theme-opt-system { display: inline-flex; }
 
 @layer base {
   html {
@@ -99,6 +72,3 @@
 /* Porträts: nur Farbstimmung je Theme, keine Retusche. Das Foto selbst bleibt unverändert. */
 .portrait img { filter: saturate(0.92); }
 [data-theme='dark'] .portrait img { filter: saturate(0.82) contrast(1.04) brightness(0.96); }
-[data-theme='bauhaus'] .portrait img { filter: grayscale(1) contrast(1.06); }
-/* Projektbilder: im Bauhaus-Theme dieselbe Schwarzweiß-Stimmung wie die Porträts, sonst unverändert. */
-[data-theme='bauhaus'] .case-img img { filter: grayscale(1) contrast(1.04); }

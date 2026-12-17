@@ -21,13 +21,16 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // Theme vor dem ersten Paint setzen: gespeicherte Wahl, sonst hell (Standard, ohne Attribut). ?theme=light|dark|bauhaus für Vorschauen.
+      // Theme vor dem ersten Paint setzen. Wahl: light (Standard, ohne Attribut), dark oder system (folgt dem Betriebssystem).
+      // ?theme=light|dark|system für Vorschauen.
       (() => {
         // localStorage kann fehlen oder werfen (privater Modus, gesperrte Cookies, eingebettete Vorschau)
         const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
         const q = new URLSearchParams(location.search).get('theme');
-        const t = q === 'light' || q === 'dark' || q === 'bauhaus' ? q : read('theme');
-        if (t === 'dark' || t === 'bauhaus') document.documentElement.dataset.theme = t;
+        const t = q === 'light' || q === 'dark' || q === 'system' ? q : read('theme');
+        const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.dataset.theme = 'dark';
+        if (t === 'dark' || t === 'system') document.documentElement.dataset.themeMode = t;
         if (read('motion') === 'paused') document.documentElement.dataset.motion = 'paused';
       })();
     </script>
@@ -60,12 +63,12 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
           <li class="hidden sm:block"><a class="hover:text-paper" href="/#frag">Frag mich</a></li>
           <li><a class="hover:text-paper" href="/llms.txt" title="Für KI-Agenten">llms.txt</a></li>
           <li>
-            <div class="-my-1 flex border border-line text-xs" role="group" aria-label="Darstellung">
-              {['light:Hell', 'dark:Dunkel', 'bauhaus:Bauhaus'].map((o) => {
-                const [v, l] = o.split(':');
-                return <button type="button" data-theme-option={v} aria-pressed="false" class="min-h-6 px-2.5 py-1 text-mute hover:text-paper aria-pressed:bg-paper aria-pressed:text-ink">{l}</button>;
-              })}
-            </div>
+            <button type="button" data-theme-toggle aria-label="Darstellung: Hell. Wechseln zu Dunkel" class="relative -my-1 inline-flex min-h-6 items-center rounded-full border border-line px-3 py-1 text-xs text-mute after:absolute after:-inset-2 after:content-[''] hover:text-paper">
+              <span class="theme-opt theme-opt-light items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3" /><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" /></svg>Hell</span>
+              <span class="theme-opt theme-opt-dark items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" /></svg>Dunkel</span>
+              <span class="theme-opt theme-opt-system items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6" fill="none" /><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" stroke="none" /></svg>Auto</span>
+            </button>
+            <span class="sr-only" aria-live="polite" data-theme-status></span>
           </li>
         </ul>
       </nav>
@@ -86,26 +89,55 @@ const ld = [personLd(site, await portraitUrl('profile', site)), websiteLd(site),
       </div>
     </footer>
     <script>
-      const opts = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
-      const sync = () => {
-        const cur = document.documentElement.dataset.theme ?? 'light';
-        opts.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeOption === cur)));
-        // Browserleiste passt sich dem Grund des gewählten Themes an
-        const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim();
+      // Ein Knopf, drei Zustände: Hell → Dunkel → Auto (folgt dem System) → Hell
+      const MODES = ['light', 'dark', 'system'] as const;
+      type Mode = (typeof MODES)[number];
+      const LABEL: Record<Mode, string> = { light: 'Hell', dark: 'Dunkel', system: 'Auto' };
+      const root = document.documentElement;
+      const mq = matchMedia('(prefers-color-scheme: dark)');
+      const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const read = (): Mode => {
+        const q = new URLSearchParams(location.search).get('theme');
+        let t: string | null = q;
+        if (!t) {
+          try {
+            t = localStorage.getItem('theme');
+          } catch {}
+        }
+        return (MODES as readonly string[]).includes(t ?? '') ? (t as Mode) : 'light';
+      };
+      let mode: Mode = read();
+      const next = (m: Mode) => MODES[(MODES.indexOf(m) + 1) % MODES.length];
+      const status = document.querySelector('[data-theme-status]');
+      const apply = () => {
+        const dark = mode === 'dark' || (mode === 'system' && mq.matches);
+        if (dark) root.dataset.theme = 'dark';
+        else delete root.dataset.theme;
+        // Sichtbares Label und Icon schaltet CSS über html[data-theme-mode], schon vor dem ersten Paint richtig
+        root.dataset.themeMode = mode;
+        btn?.setAttribute('aria-label', `Darstellung: ${LABEL[mode]}${mode === 'system' ? ' (folgt dem System)' : ''}. Wechseln zu ${LABEL[next(mode)]}`);
+        // Browserleiste passt sich dem Grund des aktiven Themes an
+        const ink = getComputedStyle(root).getPropertyValue('--color-ink').trim();
         if (ink) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ink);
       };
-      opts.forEach((b) =>
-        b.addEventListener('click', () => {
-          const t = b.dataset.themeOption!;
-          if (t === 'light') delete document.documentElement.dataset.theme;
-          else document.documentElement.dataset.theme = t;
-          sync();
-          try {
-            localStorage.setItem('theme', t);
-          } catch {}
-        }),
-      );
-      sync();
+      btn?.addEventListener('click', () => {
+        mode = next(mode);
+        apply();
+        // Wechsel ansagen, auch wenn Screenreader das geänderte aria-label bei Fokus nicht vorlesen
+        if (status) status.textContent = `Darstellung: ${LABEL[mode]}`;
+        // Vorschau-Parameter ?theme= darf die neue Wahl beim Neuladen nicht überstimmen
+        const url = new URL(location.href);
+        if (url.searchParams.has('theme')) {
+          url.searchParams.delete('theme');
+          history.replaceState(history.state, '', url);
+        }
+        try {
+          localStorage.setItem('theme', mode);
+        } catch {}
+      });
+      // Im Auto-Modus live mitgehen, wenn das System umschaltet
+      mq.addEventListener('change', () => mode === 'system' && apply());
+      apply();
     </script>
   </body>
 </html>
