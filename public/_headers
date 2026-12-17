@@ -1,0 +1,7 @@
+# Cloudflare Pages: Vorab-Adressen (*.pages.dev) nicht indexieren.
+# Gilt nur für pages.dev, nicht für odifranco.de. Kanonisch bleibt odifranco.de.
+https://:project.pages.dev/*
+	X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+	X-Robots-Tag: noindex

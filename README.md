@@ -58,8 +58,8 @@ docs/case-study-vorlage.md
 
 **Empfehlung: Cloudflare Pages** (Alternative: Vercel). Beides funktioniert ohne Codeänderung, da die Seite rein statisch ist.
 
-- Domain: `https://odifranco.de` (Standard in `astro.config.mjs`, per `SITE_URL` überschreibbar). Dort läuft noch das alte Portfolio, beim Umzug die DNS-Einträge auf den neuen Host umstellen.
-- Cloudflare Pages: Build `npm run build`, Output `dist`, Umgebungsvariable `SITE_URL=https://odifranco.de`. Kostenlos, unbegrenzte Bandbreite, schnelles CDN, später Workers für eine echte KI-Konsole.
+- Domain: `https://www.odifranco.de` (Standard in `astro.config.mjs`, per `SITE_URL` überschreibbar). DNS bleibt bei Strato (E-Mail läuft dort): `www` ist ein CNAME auf `odifranco.pages.dev`, `odifranco.de` leitet bei Strato per 301 auf `https://www.odifranco.de` um.
+- Cloudflare Pages: Projekt `odifranco`, Build `npm run build`, Output `dist`, Production branch `main`. Vorab-Adresse `odifranco.pages.dev` ist per `public/_headers` auf noindex gesetzt.
 - Vercel: Repo importieren, Framework „Astro“ wird erkannt, `SITE_URL` setzen. Sehr komfortable Preview-Deployments pro Branch.
 
 ## Annahmen (bitte prüfen)
