@@ -4,6 +4,7 @@
 // Aufruf: npm run cv            -> beide Sprachen: public/files/lebenslauf-onofrio-di-franco.pdf + cv-onofrio-di-franco-en.pdf
 //         npm run cv -- --lang en -> nur Englisch (Daten aus src/data/cv.en.json)
 //         npm run cv -- --out x.pdf --private private.json
+//         Bewerbungsfassung: npm run cv -- --lang de --out x.pdf --private private.json (inkl. privatePoints)
 //         private.json (nie committen): { "phone": "...", "address": "...", "birth": "...", "email": "..." }
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -43,12 +44,14 @@ const contact = [
   priv.birth && [t.birth, priv.birth],
 ].filter(Boolean);
 
+// privatePoints (z. B. Budget) nur in der Bewerbungsfassung mit --private
+const pts = (s) => [...(s.points ?? []), ...(opt('--private') ? s.privatePoints ?? [] : [])];
 const station = (s) => `
   <li class="station">
     <p class="period">${esc(s.period)}</p>
     <div>
       <div class="head"><h3>${esc(s.company)}</h3><p class="role">${esc(s.role)}</p></div>
-      ${s.points?.length ? `<ul>${s.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      ${pts(s).length ? `<ul>${pts(s).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     </div>
   </li>`;
 
