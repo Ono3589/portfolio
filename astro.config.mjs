@@ -9,13 +9,30 @@ import keystatic from '@keystatic/astro';
 // Hauptadresse www.odifranco.de (DNS bleibt bei Strato wegen E-Mail; odifranco.de leitet per 301 auf www um).
 const SITE = process.env.SITE_URL ?? 'https://www.odifranco.de';
 
-// CMS: Keystatic läuft im lokalen Modus nur im Dev-Server (/keystatic). Der Build bleibt rein statisch.
-// Für Pflege im Browser ohne Dev-Server später GitHub-Modus plus Cloudflare-Adapter.
+// CMS (Keystatic):
+// - Dev-Server: Integration mit Admin unter /keystatic, speichert direkt in die Dateien (lokaler Modus).
+// - Build: statische Admin-Seite /keystatic, die API läuft als Cloudflare Pages Function (functions/api/keystatic).
+//   Speichern erzeugt einen Commit auf main, Cloudflare baut danach neu. Die übrige Seite bleibt rein statisch.
 const isDev = process.argv.includes('dev');
+
+/** @type {import('astro').AstroIntegration} */
+const keystaticAdmin = {
+  name: 'keystatic-admin-static',
+  hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+      injectRoute({ pattern: '/keystatic', entrypoint: './src/cms/admin.astro', prerender: true });
+    },
+  },
+};
 
 export default defineConfig({
   site: SITE,
-  integrations: [react(), mdx(), sitemap(), ...(isDev ? [keystatic()] : [])],
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({ filter: (page) => !page.includes('/keystatic') }),
+    ...(isDev ? [keystatic()] : [keystaticAdmin]),
+  ],
   vite: { plugins: [tailwindcss()] },
   i18n: { defaultLocale: 'de', locales: ['de'] },
 });

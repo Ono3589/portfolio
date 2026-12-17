@@ -1,0 +1,2 @@
+# CMS: Keystatic routet im Browser. Alle Unterseiten liefern dieselbe statische Seite aus.
+/keystatic/* /keystatic/ 200
