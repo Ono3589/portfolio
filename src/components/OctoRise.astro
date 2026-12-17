@@ -4,7 +4,9 @@
  * Spiegelbild des Hero-Übergangs: oben dreht er sich gegen den Uhrzeigersinn ein und verschwindet,
  * hier steigt er auf, dreht sich im Uhrzeigersinn zurück und entfaltet die Arme. Der Lime-Kreis wächst mit.
  * Fortschritt = wie weit das Band beim Scrollen im Viewport steht. Danach atmet er ruhig (pausierbar über den Hero-Knopf).
- * Reduced Motion und ohne JavaScript: ruhend, voll entfaltet.
+ * Easter Egg: steht er voll aufgetaucht da, greift der Arm, der dem Mauszeiger am nächsten ist, nach ihm.
+ * Nah am Zeiger rollt er die Spitze ein wie zum Zugreifen, weiter weg streckt er sich bis an den Bandrand.
+ * Reduced Motion, pausierte Bewegung, Touch und ohne JavaScript: kein Greifen.
  */
 ---
 <div class="octo-rise" data-octo-rise aria-hidden="true">
@@ -36,7 +38,8 @@
     margin-left: calc(var(--h) * -1);
     transform-origin: 50% 50%;
   }
-  .octo-rise .octo-layer { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 50%; }
+  /* Canvas breiter als die Bühne, damit ein greifender Arm seitlich nicht abgeschnitten wird */
+  .octo-rise .octo-layer { position: absolute; top: 0; left: -25%; width: 150%; height: 100%; transform-origin: 50% 50%; }
   .octo-rise .octo-disk { position: absolute; inset: 22.19%; border-radius: 50%; background: var(--color-lime); transform-origin: 50% 50%; }
   .octo-rise .octo-probe { position: absolute; width: 0; height: 0; overflow: hidden; color: var(--octo-line); background: var(--color-on-lime); }
   .octo-rise .octo-static, .octo-rise .octo-static-disk { position: absolute; inset: 0; }
@@ -53,7 +56,7 @@
 </style>
 
 <script>
-  import { Engraving, ease, sstep, type OctoParams } from '../lib/octopus/engraving';
+  import { Engraving, ease, sstep, type ArmPose, type OctoParams } from '../lib/octopus/engraving';
 
   const band = document.querySelector<HTMLElement>('[data-octo-rise]');
   if (band) {
@@ -66,12 +69,19 @@
     const RM = matchMedia('(prefers-reduced-motion: reduce)');
     const st = { amp: 0, t0: 0, visible: false, lastE: -1 };
     let raf = 0;
+    /** Wie weit eine Armspitze höchstens von der Mitte greift (Feld 0..100, Band = obere Hälfte, Canvas -25..125) */
+    const REACH_X = 66;
+    const REACH_Y = 38;
+    // Greifen: Zeiger in Bildschirmkoordinaten, greifender Arm, je Arm Anteil 0..1 und geglättete Haltung
+    const grab = { on: false, cx: 0, cy: 0, arm: -1, r: new Float32Array(8), pose: [] as ArmPose[] };
 
     const still = () => RM.matches;
     const paused = () => root.dataset.motion === 'paused';
     const size = () => {
       if (!stage.offsetWidth) return;
-      eng.resize(stage.offsetWidth * Math.min(devicePixelRatio || 1, 2));
+      const px = stage.offsetWidth * Math.min(devicePixelRatio || 1, 2);
+      eng.resize(px * 1.5, px);
+      eng.view(-25, 0, 150);
       const cs = getComputedStyle(probe);
       eng.line = cs.color;
       eng.onLime = cs.backgroundColor;
@@ -113,11 +123,66 @@
       cv.style.opacity = k ? String(Math.min(1, e * 1.6)) : '';
       disk.style.transform = `scale(${e.toFixed(4)})`;
 
+      // Nur wenn er ganz aufgetaucht ist und sich bewegen darf
+      const canGrab = !still() && !paused() && e > 0.98;
+      let grabbing = false;
+      if (canGrab && grab.on) {
+        const r = stage.getBoundingClientRect();
+        const fx = ((grab.cx - r.left) / r.width) * 100;
+        const fy = ((grab.cy - r.top) / r.height) * 100;
+        // Bis gut eine Bandhöhe über dem Band, und nicht unterhalb seiner Mitte
+        if (r.width && fy < 52 && Math.hypot(fx - 50, fy - 50) < 110) {
+          // Ziel auf das Band begrenzen: die Spitze bleibt innerhalb des sichtbaren Ausschnitts
+          let dx = fx - 50;
+          let dy = Math.min(fy, 47) - 50;
+          // Ellipse: seitlich ist auf dem breiten Canvas mehr Platz als nach oben bis zur Bandkante
+          const d = Math.hypot(dx / REACH_X, dy / REACH_Y);
+          if (d > 1) { dx /= d; dy /= d; }
+          const [arm, first] = eng.pick(P, 50 + dx, 50 + dy, 50, grab.arm);
+          grab.arm = arm;
+          if (arm >= 0 && first) {
+            // Biegt sich der Arm über die Oberkante des Bands, das Ziel näher heranholen
+            let aim = first;
+            for (let k = 0; k < 5; k++) {
+              aim.rot = Math.max(-0.8, Math.min(0.8, aim.rot));
+              const test: (ArmPose | undefined)[] = [];
+              test[arm] = aim;
+              if (eng.bounds({ ...P, pose: test }, arm)[1] > 1) break;
+              dx *= 0.85;
+              dy *= 0.85;
+              aim = eng.aim(P, arm, 50 + dx, 50 + dy, Math.PI);
+            }
+            const cur = grab.pose[grab.arm];
+            if (!cur || grab.r[grab.arm] < 0.01) grab.pose[grab.arm] = aim;
+            else {
+              cur.tot += (aim.tot - cur.tot) * 0.18;
+              cur.rot += (aim.rot - cur.rot) * 0.18;
+            }
+            grabbing = true;
+          }
+        }
+      }
+      if (!grabbing) grab.arm = -1;
+      let reaching = false;
+      const pose: (ArmPose | undefined)[] = [];
+      for (let a = 0; a < 8; a++) {
+        const goal = a === grab.arm ? 1 : 0;
+        grab.r[a] += (goal - grab.r[a]) * (goal ? 0.07 : 0.05);
+        if (still() || paused()) grab.r[a] = 0;
+        if (grab.r[a] < 0.001) { grab.r[a] = 0; continue; }
+        if (Math.abs(goal - grab.r[a]) > 0.002) reaching = true;
+        const w = ease(grab.r[a]);
+        const rest = Engraving.restTot(P, a);
+        pose[a] = { tot: rest + (grab.pose[a].tot - rest) * w, rot: grab.pose[a].rot * w };
+      }
+      if (pose.length) P.pose = pose;
+      if (grabbing) reaching = true;
+
       const moving = e !== st.lastE;
       st.lastE = e;
-      if (st.visible || moving) eng.draw(P);
+      if (st.visible || moving || reaching) eng.draw(P);
       const settling = Math.abs((breathe ? 8 : 0) - st.amp) > 0.01;
-      if (st.visible && !still() && (moving || breathe || settling)) raf = requestAnimationFrame(frame);
+      if (st.visible && !still() && (moving || breathe || settling || reaching)) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -128,6 +193,24 @@
       if (st.visible) kick();
     }).observe(band);
     addEventListener('scroll', () => st.visible && kick(), { passive: true });
+    // Nur Maus und Stift: auf Touch gibt es keinen Zeiger, dem er folgen könnte
+    addEventListener('pointermove', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      grab.on = true;
+      grab.cx = ev.clientX;
+      grab.cy = ev.clientY;
+      if (st.visible) kick();
+    }, { passive: true });
+    // Zeiger verlässt das Fenster: loslassen
+    document.addEventListener('mouseout', (ev) => {
+      if (ev.relatedTarget) return;
+      grab.on = false;
+      kick();
+    });
+    addEventListener('blur', () => {
+      grab.on = false;
+      kick();
+    });
     RM.addEventListener('change', kick);
     new ResizeObserver(() => {
       size();
