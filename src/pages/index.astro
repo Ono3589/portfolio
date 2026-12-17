@@ -4,6 +4,7 @@ import Hero from '../components/Hero.tsx';
 import OctoStage from '../components/OctoStage.astro';
 import OctoRise from '../components/OctoRise.astro';
 import EtchSolid from '../components/EtchSolid.astro';
+import EtchWaves from '../components/EtchWaves.astro';
 
 const SOLID = { design: 'sphere', strategy: 'cube', ai: 'pyramid' } as const;
 import Portrait from '../components/Portrait.astro';
@@ -188,6 +189,8 @@ import AiLabel from '../components/AiLabel.astro';
     </div>
     <div class="reveal"><PromptConsole client:visible knowledge={knowledge} /></div>
   </section>
+
+  <EtchWaves fade="up" class="mx-auto mb-16 h-24 max-w-7xl md:h-32" />
 
   <section id="kontakt" class="border-t border-line">
     <div class="mx-auto grid max-w-7xl gap-14 px-6 py-28 lg:grid-cols-[1.2fr_1fr] lg:items-center">
