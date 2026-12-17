@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "design:check": "node scripts/design-check.mjs",
-    "content:check": "node scripts/content-check.mjs"
+    "content:check": "node scripts/content-check.mjs",
+    "cv": "node scripts/build-cv.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

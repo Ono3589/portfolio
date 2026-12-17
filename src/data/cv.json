@@ -1,0 +1,132 @@
+{
+  "title": "CX Design Lead",
+  "intro": "Designer seit 2013, mit AI im Designprozess seit 2024. Davor Stationen bei Audi, Bosch und Instagrid.",
+  "experience": [
+    {
+      "period": "Sept. 2025 – heute",
+      "company": "MANN+HUMMEL",
+      "role": "CX Design Lead",
+      "points": []
+    },
+    {
+      "period": "Mai – Sept. 2025",
+      "company": "Telefónica",
+      "role": "Senior UX",
+      "points": []
+    },
+    {
+      "period": "Feb. 2023 – Apr. 2025",
+      "company": "Instagrid",
+      "role": "UX Lead",
+      "points": [
+        "Redesign der Instagrid-App passend zur neuen Marke",
+        "Website gestaltet, mit Fokus auf Lead-Generierung",
+        "Team aus vier Designern am Design System geführt"
+      ]
+    },
+    {
+      "period": "Aug. 2020 – Feb. 2023",
+      "company": "Bosch Power Tools",
+      "role": "UX Lead",
+      "points": [
+        "Lead Designer für die MeasureOn App (mobil und Web)",
+        "Tagebuchstudie mit 18 Nutzern über vier Wochen",
+        "MeasureOn in sechs Monaten von 2,5 auf 4,5 Sterne gebracht"
+      ]
+    },
+    {
+      "period": "Jan. 2017 – Aug. 2020",
+      "company": "Bosch",
+      "role": "UX Manager",
+      "points": [
+        "Konzept für Bosch-Lichtleiter-Technologie in Smartglasses, mit Bosch Sensortec",
+        "Validierung eines neuen E-Bike-Remote-Konzepts mit dem Bosch E-Bike Team",
+        "User Research zu digitalen Baustellen für den Grow Innovation Hub",
+        "Als Design-Thinking-Coach UX-Projekte der Bosch-IT angeleitet und Hunderte Mitarbeitende im nutzerzentrierten Arbeiten geschult"
+      ]
+    },
+    {
+      "period": "Jan. 2015 – Jan. 2017",
+      "company": "Audi",
+      "role": "UX Designer",
+      "points": [
+        "Kernprinzipien für die neue Generation des Audi-Infotainmentsystems MMI im interdisziplinären Team definiert",
+        "Neue GUI-Elemente für Touch-Systeme gestaltet",
+        "Multimodale Interfaces für natürliche Interaktion im Auto vorentwickelt"
+      ]
+    },
+    {
+      "period": "2013 – 2015",
+      "company": "Spiegel Institut",
+      "role": "UX Designer",
+      "points": []
+    }
+  ],
+  "education": [
+    {
+      "period": "Sept. 2009 – Feb. 2013",
+      "school": "Hochschule für Gestaltung Schwäbisch Gmünd",
+      "degree": "Interaction Design, Bachelor of Arts (1,5)",
+      "note": "Interface Design, Application Design, Invention Design, Usability"
+    }
+  ],
+  "skills": [
+    {
+      "title": "Design",
+      "items": [
+        "Design Systems (Figma)",
+        "Informationsarchitektur",
+        "Wireframes, Storyboards, Task Flows",
+        "Responsive Layouts und Animation"
+      ]
+    },
+    {
+      "title": "Produkt",
+      "items": [
+        "Prototyping von Low- bis High-Fidelity, auch Hardware",
+        "User Research",
+        "Anforderungen und Dokumentation",
+        "Design Thinking"
+      ]
+    },
+    {
+      "title": "AI",
+      "items": [
+        "AI-Prototyping mit Claude und Lovable",
+        "AI-Bildgenerierung",
+        "AI-Workflows im Designprozess"
+      ]
+    },
+    {
+      "title": "Führung",
+      "items": [
+        "Design Leadership",
+        "Agiles Projektmanagement (Jira)",
+        "Workshops und Coaching"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "name": "Deutsch",
+      "level": "C2"
+    },
+    {
+      "name": "Italienisch",
+      "level": "C2"
+    },
+    {
+      "name": "Englisch",
+      "level": "C1"
+    },
+    {
+      "name": "Spanisch",
+      "level": "B1"
+    },
+    {
+      "name": "Japanisch",
+      "level": "A1"
+    }
+  ],
+  "internalNote": "Quelle: Onofrios CV (PDF, Dez. 2026, englisch) plus LinkedIn. Offen bei Onofrio: Punkte zu MANN+HUMMEL (bewusst leer, nichts erfinden), Telefónica-Titel, Instagrid-Ende (Apr. 2025 laut LinkedIn), Audi-Ende (CV Jan. 2017, Seite 2016) und Titel (CV Senior UX Designer, Seite UX Designer), Bosch zwei Rollen. Private Angaben (Adresse, Telefon, Geburtsdatum) stehen bewusst nicht in der öffentlichen PDF, nur per --private."
+}
