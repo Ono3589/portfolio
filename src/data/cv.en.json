@@ -1,0 +1,143 @@
+{
+  "pageOne": 6,
+  "title": "CX Design Lead",
+  "intro": "Designer since 2013, using AI in my design process since 2024. Previously at Audi, Bosch and Instagrid.",
+  "experience": [
+    {
+      "period": "Sept 2025 – present",
+      "company": "MANN+HUMMEL",
+      "role": "CX Design Lead",
+      "points": [
+        "Leading a team of three internal and up to four external team members"
+      ]
+    },
+    {
+      "period": "May – Sept 2025",
+      "company": "Telefónica",
+      "role": "Senior UX Designer",
+      "points": []
+    },
+    {
+      "period": "Feb 2023 – Apr 2025",
+      "company": "Instagrid",
+      "role": "UX Lead",
+      "points": [
+        "Redesigned the Instagrid app to match the new brand",
+        "Designed the website with a focus on lead generation",
+        "Led a team of four designers on the design system"
+      ]
+    },
+    {
+      "period": "Aug 2020 – Feb 2023",
+      "company": "Bosch Power Tools",
+      "role": "UX Lead",
+      "points": [
+        "Lead designer for the MeasureOn app (mobile and web)",
+        "Ran a four-week diary study with 18 users",
+        "Took MeasureOn from 2.5 to 4.5 stars in six months"
+      ]
+    },
+    {
+      "period": "Sept 2018 – Aug 2020",
+      "company": "Bosch",
+      "role": "UX Project Lead",
+      "points": [
+        "Concept for Bosch light guide technology in smartglasses, with Bosch Sensortec",
+        "Validated a new e-bike remote control concept with the Bosch eBike team",
+        "User research on digital construction sites for the Grow Innovation Hub"
+      ]
+    },
+    {
+      "period": "Jan 2017 – Aug 2018",
+      "company": "Bosch",
+      "role": "Design Thinking Coach",
+      "points": [
+        "Coached Bosch IT on UX projects such as Integrated Global Project Management (IGPM)",
+        "Trained hundreds of employees to work in a user-centred way"
+      ]
+    },
+    {
+      "period": "Jan 2015 – Dec 2016",
+      "company": "Audi",
+      "role": "UX Designer",
+      "points": [
+        "Defined core principles for the new generation of Audi's MMI infotainment system in an interdisciplinary team",
+        "Designed new GUI elements for touch systems",
+        "Developed early-stage multimodal interfaces for natural in-car interaction"
+      ]
+    },
+    {
+      "period": "2013 – 2015",
+      "company": "Spiegel Institut",
+      "role": "UX Designer",
+      "points": []
+    }
+  ],
+  "education": [
+    {
+      "period": "Sept 2009 – Feb 2013",
+      "school": "HfG Schwäbisch Gmünd University of Design",
+      "degree": "Interaction Design, Bachelor of Arts (grade 1.5, German scale, 1.0 = best)",
+      "note": "Interface design, application design, invention design, usability"
+    }
+  ],
+  "skills": [
+    {
+      "title": "Design",
+      "items": [
+        "Design systems (Figma)",
+        "Information architecture",
+        "Wireframes, storyboards, task flows",
+        "Responsive layouts and animation"
+      ]
+    },
+    {
+      "title": "Product",
+      "items": [
+        "Low- to high-fidelity prototyping, including hardware",
+        "User research",
+        "Requirements and documentation",
+        "Design thinking"
+      ]
+    },
+    {
+      "title": "AI",
+      "items": [
+        "AI prototyping with Claude and Lovable",
+        "AI image generation",
+        "AI workflows in the design process"
+      ]
+    },
+    {
+      "title": "Leadership",
+      "items": [
+        "Design leadership",
+        "Agile project management (Jira)",
+        "Workshops and coaching"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "name": "German",
+      "level": "C2"
+    },
+    {
+      "name": "Italian",
+      "level": "C2"
+    },
+    {
+      "name": "English",
+      "level": "C1"
+    },
+    {
+      "name": "Spanish",
+      "level": "B1"
+    },
+    {
+      "name": "Japanese",
+      "level": "A1"
+    }
+  ],
+  "internalNote": "English version of cv.json. Keep facts in sync with cv.json."
+}
