@@ -30,7 +30,8 @@ export default defineConfig({
   integrations: [
     react(),
     mdx(),
-    sitemap({ filter: (page) => !page.includes('/keystatic') }),
+    // Admin und Formular-Ergebnisseiten gehören nicht in die Sitemap.
+    sitemap({ filter: (page) => !/\/(keystatic|kontakt|lebenslauf)(\/|$)/.test(new URL(page).pathname) }),
     ...(isDev ? [keystatic()] : [keystaticAdmin]),
   ],
   vite: { plugins: [tailwindcss()] },

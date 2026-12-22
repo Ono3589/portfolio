@@ -1,0 +1,53 @@
+---
+import { profile } from '../data/profile';
+import { TURNSTILE_SITEKEY } from '../data/forms';
+// Lebenslauf-Download gegen Name und E-Mail (Entscheidung Onofrio, 2026-12-17).
+// Der direkte Link auf /files/*.pdf ist gesperrt (functions/files), die PDF kommt nur über /api/lebenslauf.
+// <details> klappt auch ohne JavaScript auf und ist per Tastatur bedienbar.
+interface Props { file: string; class?: string }
+const { file, class: cls = '' } = Astro.props;
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? TURNSTILE_SITEKEY;
+---
+<details id="lebenslauf" class:list={['cv-gate', cls]}>
+  <summary class="inline-flex min-h-11 items-center rounded-full border border-mute px-5 py-2.5 text-sm transition-colors hover:border-paper">
+    Lebenslauf anfordern (PDF)
+    <svg aria-hidden="true" viewBox="0 0 16 16" class="cv-chevron ml-2 h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4" /></svg>
+  </summary>
+  <form action="/api/lebenslauf" data-email={profile.links.email} method="post" novalidate data-form="lebenslauf" class="mt-6 grid max-w-xl gap-5 rounded-2xl border border-line bg-ink-2 p-6 sm:p-8" aria-label="Lebenslauf anfordern">
+    <p class="text-paper/75">Sag mir kurz, wer du bist. Der Download startet direkt danach.</p>
+    <input type="hidden" name="file" value={file} />
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="field">
+        <label class="field-label" for="cv-name">Name *</label>
+        <input class="field-input" id="cv-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cv-name-error" />
+        <p class="field-error" id="cv-name-error"></p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="cv-email">E-Mail *</label>
+        <input class="field-input" id="cv-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="cv-email-error" />
+        <p class="field-error" id="cv-email-error"></p>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="cv-company">Unternehmen <span class="field-hint">(optional)</span></label>
+      <input class="field-input" id="cv-company" name="company" type="text" autocomplete="organization" maxlength="160" />
+    </div>
+    <div class="hp" aria-hidden="true">
+      <label for="cv-website">Website (bitte leer lassen)</label>
+      <input id="cv-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    {sitekey && <div data-turnstile={sitekey}></div>}
+    <p class="field-error" data-error="turnstile"></p>
+    <p class="text-sm text-mute">Deine Angaben kommen als E-Mail bei mir an. Ich lege sie nirgends sonst ab.</p>
+    <a href="/datenschutz/#lebenslauf" class="-mt-3 inline-flex min-h-6 items-center self-start text-sm font-medium">Datenschutzhinweise →</a>
+    <div>
+      <button type="submit" class="min-h-11 rounded-full bg-lime px-7 py-3 font-medium text-on-lime transition-colors hover:bg-paper hover:text-ink disabled:opacity-60">PDF herunterladen</button>
+    </div>
+    <p class="font-medium" role="status" aria-live="polite" data-status></p>
+  </form>
+</details>
+
+<script>
+  import { enhanceForms } from '../scripts/forms';
+  enhanceForms();
+</script>

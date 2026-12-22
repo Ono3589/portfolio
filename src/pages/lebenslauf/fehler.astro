@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { profile } from '../../data/profile';
+---
+<Base title="Das hat nicht geklappt" noindex>
+  <article class="mx-auto max-w-3xl px-6 pb-24 pt-36">
+    <h1 class="font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Das hat nicht geklappt</h1>
+    <p class="mt-6 max-w-prose text-paper/75">Der Lebenslauf konnte nicht geladen werden. Vielleicht fehlte dein Name oder deine E-Mail-Adresse, oder die Prüfung gegen Spam ist fehlgeschlagen. Versuch es bitte noch einmal oder schreib mir direkt per E-Mail.</p>
+    {profile.links.email && <p class="mt-6"><a href={`mailto:${profile.links.email}`} class="inline-flex min-h-11 items-center rounded-full border border-mute px-5 py-2.5 text-sm transition-colors hover:border-paper">{profile.links.email}</a></p>}
+    <p class="mt-10"><a href="/#lebenslauf" class="inline-flex min-h-11 items-center rounded-full border border-mute px-5 py-2.5 text-sm transition-colors hover:border-paper">Zurück zum Lebenslauf</a></p>
+  </article>
+</Base>

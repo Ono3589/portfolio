@@ -9,3 +9,4 @@ dist/
 .wrangler/
 .content-check/
 .design-check/
+.dev.vars
