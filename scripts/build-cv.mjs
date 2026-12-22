@@ -4,8 +4,10 @@
 // Aufruf: npm run cv            -> beide Sprachen: public/files/lebenslauf-onofrio-di-franco.pdf + cv-onofrio-di-franco-en.pdf
 //         npm run cv -- --lang en -> nur Englisch (Daten aus src/data/cv.en.json)
 //         npm run cv -- --out x.pdf --private private.json
-//         Bewerbungsfassung: npm run cv -- --lang de --out x.pdf --private private.json (inkl. privatePoints)
-//         private.json (nie committen): { "phone": "...", "address": "...", "birth": "...", "email": "..." }
+//         Bewerbungsfassung: npm run cv -- --lang de --out x.pdf --private private.json (inkl. "points" aus private.json)
+//         private.json (nie committen, das Repo ist öffentlich):
+//           { "phone": "...", "address": "...", "birth": "...", "email": "...",
+//             "points": { "MANN+HUMMEL": ["zusätzlicher Punkt, z. B. Budget"] } }
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
@@ -44,8 +46,8 @@ const contact = [
   priv.birth && [t.birth, priv.birth],
 ].filter(Boolean);
 
-// privatePoints (z. B. Budget) nur in der Bewerbungsfassung mit --private
-const pts = (s) => [...(s.points ?? []), ...(opt('--private') ? s.privatePoints ?? [] : [])];
+// Zusätzliche Punkte (z. B. Budget) nur in der Bewerbungsfassung: private.json "points" je Firma
+const pts = (s) => [...(s.points ?? []), ...(priv.points?.[s.company] ?? [])];
 const station = (s) => `
   <li class="station">
     <p class="period">${esc(s.period)}</p>
