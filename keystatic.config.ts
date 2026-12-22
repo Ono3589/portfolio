@@ -1,7 +1,7 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
 
 /**
- * CMS-Konfiguration (Keystatic). Admin im Dev-Server unter /keystatic.
+ * CMS-Konfiguration (Keystatic). Admin online und im Dev-Server unter /keystatic.
  * Alle Inhalte bleiben Dateien im Repo: Profil in src/data/profile.json, Cases in src/content/cases/*.md.
  * Neue Felder immer hier UND im Zod-Schema in src/content.config.ts ergänzen.
  * Neuer Inhaltstyp: neue collection() hier plus defineCollection() dort.
@@ -33,8 +33,14 @@ const portrait = (label: string, description: string) =>
     { label, description },
   );
 
+// Speicherort: online (Build) immer GitHub. Im Dev-Server lokal, außer PUBLIC_KEYSTATIC_STORAGE=github
+// (nur für die einmalige Einrichtung der GitHub-App über /keystatic/setup).
+// Die Pages Function lädt diese Datei ohne Vite, dort fehlt import.meta.env, also GitHub.
+const env = (import.meta as { env?: Record<string, string | boolean | undefined> }).env;
+const useGitHub = !env || env.PROD === true || env.PUBLIC_KEYSTATIC_STORAGE === 'github';
+
 export default config({
-  storage: { kind: 'local' },
+  storage: useGitHub ? { kind: 'github', repo: 'Ono3589/portfolio' } : { kind: 'local' },
   ui: {
     brand: { name: 'Portfolio Onofrio' },
     navigation: { Inhalte: ['profile', 'cases'], Rechtliches: ['legal'] },
@@ -187,7 +193,7 @@ export default config({
           defaultValue: 'draft',
         }),
         aiVisible: fields.checkbox({
-          label: 'Für KI sichtbar',
+          label: 'Für AI sichtbar',
           description: 'Nimmt den Case in llms.txt, die JSON-Endpunkte und den Chat auf',
           defaultValue: true,
         }),
@@ -222,7 +228,7 @@ export default config({
             description: fields.text({ label: 'Beschreibung', multiline: true }),
             models: list('Modelle', 'Modell'),
           },
-          { label: 'KI-Einsatz' },
+          { label: 'AI-Einsatz' },
         ),
         challenge: fields.text({ label: 'Herausforderung', multiline: true }),
         approach: list('Vorgehen', 'Schritt'),
